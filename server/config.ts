@@ -3,7 +3,7 @@ import { type Request } from "express";
 
 export const PORT = Number(process.env.PORT) || 3000;
 export const MODEL_NAME =
-  process.env.GEMINI_MODEL?.trim() || "gemini-4-hydrogen";
+  process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 export const DAILY_AI_QUOTA = Math.max(
   1,
   Number(process.env.DAILY_AI_QUOTA) || 100

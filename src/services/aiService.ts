@@ -19,7 +19,7 @@ import {
   parseVoiceCommandOffline,
 } from "../utils/offlineParser";
 
-let aiUnavailableInSession = false;
+let aiUnavailableUntil = 0;
 
 function normalizeCategory(raw: unknown): TransactionCategory {
   if (typeof raw === "string") {
@@ -84,7 +84,7 @@ export async function processVoiceCommand(
   const tz = normalizeTimezone(options?.timezone);
   const activeMonthKey = options?.monthKey || getCurrentMonthKey(tz);
 
-  if (aiUnavailableInSession || !authToken) {
+  if (Date.now() < aiUnavailableUntil || !authToken) {
     return parseVoiceCommandOffline(
       transcript,
       transactions,
@@ -137,12 +137,12 @@ export async function processVoiceCommand(
           },
         }),
       },
-      12000,
+      28000,
       options?.signal
     );
 
     if (res.status === 503) {
-      aiUnavailableInSession = true;
+      aiUnavailableUntil = Date.now() + 60_000;
       throw new Error("AI unconfigured");
     }
 
@@ -226,7 +226,7 @@ export async function fetchAIInsights(
   const tz = normalizeTimezone(options?.timezone);
   const activeMonthKey = options?.monthKey || getCurrentMonthKey(tz);
 
-  if (aiUnavailableInSession || !authToken) {
+  if (Date.now() < aiUnavailableUntil || !authToken) {
     return generateOfflineInsights(
       transactions,
       monthlyBudgetCap,
@@ -266,12 +266,12 @@ export async function fetchAIInsights(
           })),
         }),
       },
-      12000,
+      28000,
       options?.signal
     );
 
     if (res.status === 503) {
-      aiUnavailableInSession = true;
+      aiUnavailableUntil = Date.now() + 60_000;
       throw new Error("AI unconfigured");
     }
 

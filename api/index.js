@@ -9,7 +9,7 @@ import { fileURLToPath as fileURLToPath2 } from "url";
 // server/config.ts
 import crypto from "crypto";
 var PORT = Number(process.env.PORT) || 3e3;
-var MODEL_NAME = process.env.GEMINI_MODEL?.trim() || "gemini-4-hydrogen";
+var MODEL_NAME = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 var DAILY_AI_QUOTA = Math.max(
   1,
   Number(process.env.DAILY_AI_QUOTA) || 100
@@ -3804,7 +3804,7 @@ function registerAiRoutes(app2) {
         });
       }
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15e3);
+      const timeout = setTimeout(() => controller.abort(), 25e3);
       const onClose = () => controller.abort();
       req.on("close", onClose);
       try {
@@ -3917,7 +3917,7 @@ function registerAiRoutes(app2) {
         });
       }
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15e3);
+      const timeout = setTimeout(() => controller.abort(), 25e3);
       const onClose = () => controller.abort();
       req.on("close", onClose);
       try {

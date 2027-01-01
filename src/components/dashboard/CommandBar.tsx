@@ -1,5 +1,5 @@
 import React from "react";
-import { Mic, MicOff, Send } from "lucide-react";
+import { Loader2, Mic, MicOff, Send, Sparkles } from "lucide-react";
 import { PendingDraftBatch } from "../../hooks/useCommandBar";
 import { ParsedTransactionDraft, VoiceCommandResult } from "../../types/budget";
 import { CommandResultCard } from "./CommandResultCard";
@@ -144,8 +144,17 @@ export const CommandBar: React.FC<CommandBarProps> = ({
           }}
           className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:brightness-105 disabled:opacity-50 text-white text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <Send className="w-3.5 h-3.5" />
-          <span>Send Message</span>
+          {isProcessing ? (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Thinking...</span>
+            </>
+          ) : (
+            <>
+              <Send className="w-3.5 h-3.5" />
+              <span>Send Message</span>
+            </>
+          )}
         </button>
       </form>
 
@@ -180,7 +189,44 @@ export const CommandBar: React.FC<CommandBarProps> = ({
       </p>
     )}
 
-    {pendingDrafts && pendingDrafts.drafts.length > 0 && (
+    {isProcessing && (
+      <div
+        role="status"
+        aria-live="polite"
+        className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3"
+      >
+        <div className="flex items-center gap-3">
+          <div className="relative flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-tr from-[#ff4b2b]/15 to-[#ff416c]/15 text-[#ff4b2b] shrink-0">
+            <span className="absolute inset-0 rounded-full border-2 border-[#ff4b2b]/30 border-t-[#ff4b2b] animate-spin" />
+            <Sparkles className="w-4 h-4 animate-pulse" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+              <span>AI is analyzing your request</span>
+              <span
+                className="inline-flex items-center gap-0.5 ml-0.5"
+                aria-hidden="true"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff4b2b] animate-bounce [animation-delay:-0.3s]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff416c] animate-bounce [animation-delay:-0.15s]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff4b2b] animate-bounce" />
+              </span>
+            </div>
+            {lastTranscript && (
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5 italic">
+                &ldquo;{lastTranscript}&rdquo;
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="space-y-2 pt-1">
+          <div className="h-3 w-4/5 rounded-full bg-slate-200/80 dark:bg-slate-800 animate-pulse" />
+          <div className="h-3 w-3/5 rounded-full bg-slate-200/60 dark:bg-slate-800/70 animate-pulse" />
+        </div>
+      </div>
+    )}
+
+    {!isProcessing && pendingDrafts && pendingDrafts.drafts.length > 0 && (
       <DraftReviewCard
         pendingDrafts={pendingDrafts}
         timezone={timezone}
@@ -191,7 +237,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
       />
     )}
 
-    {lastCommandResult && (
+    {!isProcessing && lastCommandResult && (
       <CommandResultCard
         result={lastCommandResult}
         lastTranscript={lastTranscript}

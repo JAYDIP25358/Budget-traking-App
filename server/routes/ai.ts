@@ -79,7 +79,7 @@ export function registerAiRoutes(app: Express): void {
       }
 
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
+      const timeout = setTimeout(() => controller.abort(), 25000);
       const onClose = () => controller.abort();
       req.on("close", onClose);
 
@@ -206,7 +206,7 @@ export function registerAiRoutes(app: Express): void {
       }
 
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
+      const timeout = setTimeout(() => controller.abort(), 25000);
       const onClose = () => controller.abort();
       req.on("close", onClose);
 
