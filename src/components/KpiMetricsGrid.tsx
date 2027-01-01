@@ -1,5 +1,5 @@
 import React from "react";
-import { Check, Edit3 } from "lucide-react";
+import { Check, Edit3, X } from "lucide-react";
 import { formatMoneyNumber } from "../../shared/money";
 
 interface KpiMetricsGridProps {
@@ -14,14 +14,18 @@ interface KpiMetricsGridProps {
   budgetStatusClass: string;
   isEditingIncome: boolean;
   incomeInput: string;
+  incomeError?: string | null;
   onStartEditIncome: () => void;
   onChangeIncomeInput: (val: string) => void;
   onSubmitIncome: (e: React.FormEvent) => void;
+  onCancelIncome?: () => void;
   isEditingCap: boolean;
   capInput: string;
+  capError?: string | null;
   onStartEditCap: () => void;
   onChangeCapInput: (val: string) => void;
   onSubmitCap: (e: React.FormEvent) => void;
+  onCancelCap?: () => void;
 }
 
 export const KpiMetricsGrid: React.FC<KpiMetricsGridProps> = ({
@@ -36,14 +40,18 @@ export const KpiMetricsGrid: React.FC<KpiMetricsGridProps> = ({
   budgetStatusClass,
   isEditingIncome,
   incomeInput,
+  incomeError,
   onStartEditIncome,
   onChangeIncomeInput,
   onSubmitIncome,
+  onCancelIncome,
   isEditingCap,
   capInput,
+  capError,
   onStartEditCap,
   onChangeCapInput,
   onSubmitCap,
+  onCancelCap,
 }) => {
   return (
     <section
@@ -71,24 +79,49 @@ export const KpiMetricsGrid: React.FC<KpiMetricsGridProps> = ({
         {isEditingIncome ? (
           <form
             onSubmit={onSubmitIncome}
-            className="mt-2 flex items-center gap-2"
+            className="mt-2 space-y-1.5"
+            noValidate
           >
-            <input
-              type="number"
-              min={0}
-              step="any"
-              value={incomeInput}
-              onChange={(e) => onChangeIncomeInput(e.target.value)}
-              aria-label="Total monthly income"
-              className="w-full px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
-            />
-            <button
-              type="submit"
-              aria-label="Save total income"
-              className="p-2 rounded-md bg-[#ff4b2b] text-white hover:bg-[#ff3b1a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
-            >
-              <Check className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                inputMode="decimal"
+                value={incomeInput}
+                onChange={(e) => onChangeIncomeInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    onCancelIncome?.();
+                  }
+                }}
+                aria-label="Total monthly income"
+                aria-invalid={Boolean(incomeError)}
+                className="w-full px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+              />
+              <button
+                type="submit"
+                aria-label="Save total income"
+                className="p-2 rounded-md bg-[#ff4b2b] text-white hover:bg-[#ff3b1a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onCancelIncome}
+                aria-label="Cancel editing income"
+                className="p-2 rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+            {incomeError && (
+              <p
+                role="alert"
+                className="text-[11px] text-red-600 dark:text-red-400 font-medium"
+              >
+                {incomeError}
+              </p>
+            )}
           </form>
         ) : (
           <>
@@ -148,23 +181,47 @@ export const KpiMetricsGrid: React.FC<KpiMetricsGridProps> = ({
         </div>
 
         {isEditingCap ? (
-          <form onSubmit={onSubmitCap} className="mt-2 flex items-center gap-2">
-            <input
-              type="number"
-              min={0}
-              step="any"
-              value={capInput}
-              onChange={(e) => onChangeCapInput(e.target.value)}
-              aria-label="Monthly budget cap"
-              className="w-full px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
-            />
-            <button
-              type="submit"
-              aria-label="Save monthly budget cap"
-              className="p-2 rounded-md bg-[#ff4b2b] text-white hover:bg-[#ff3b1a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
-            >
-              <Check className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
+          <form onSubmit={onSubmitCap} className="mt-2 space-y-1.5" noValidate>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                inputMode="decimal"
+                value={capInput}
+                onChange={(e) => onChangeCapInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    onCancelCap?.();
+                  }
+                }}
+                aria-label="Monthly budget cap"
+                aria-invalid={Boolean(capError)}
+                className="w-full px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+              />
+              <button
+                type="submit"
+                aria-label="Save monthly budget cap"
+                className="p-2 rounded-md bg-[#ff4b2b] text-white hover:bg-[#ff3b1a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onCancelCap}
+                aria-label="Cancel editing budget cap"
+                className="p-2 rounded-md border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+            {capError && (
+              <p
+                role="alert"
+                className="text-[11px] text-red-600 dark:text-red-400 font-medium"
+              >
+                {capError}
+              </p>
+            )}
           </form>
         ) : (
           <>

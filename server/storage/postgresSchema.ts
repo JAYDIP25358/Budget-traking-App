@@ -107,12 +107,17 @@ export async function initPgSchema(pool: Pool): Promise<void> {
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       refresh_token_hash TEXT NOT NULL,
+      prev_refresh_token_hash TEXT,
+      rotated_at TIMESTAMPTZ,
       expires_at TIMESTAMPTZ NOT NULL,
       created_at TIMESTAMPTZ NOT NULL,
       revoked_at TIMESTAMPTZ
     );
+    ALTER TABLE sessions ADD COLUMN IF NOT EXISTS prev_refresh_token_hash TEXT;
+    ALTER TABLE sessions ADD COLUMN IF NOT EXISTS rotated_at TIMESTAMPTZ;
     CREATE INDEX IF NOT EXISTS idx_pg_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_pg_sessions_refresh ON sessions(refresh_token_hash);
+    CREATE INDEX IF NOT EXISTS idx_pg_sessions_prev_refresh ON sessions(prev_refresh_token_hash);
 
     CREATE TABLE IF NOT EXISTS rate_limits (
       key TEXT PRIMARY KEY,
@@ -144,6 +149,13 @@ export async function initPgSchema(pool: Pool): Promise<void> {
       insights_json TEXT NOT NULL,
       updated_at TIMESTAMPTZ NOT NULL,
       PRIMARY KEY (user_id, month_key)
+    );
+
+    CREATE TABLE IF NOT EXISTS skipped_recurring_occurrences (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      occurrence_key TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL,
+      PRIMARY KEY (user_id, occurrence_key)
     );
   `);
 }

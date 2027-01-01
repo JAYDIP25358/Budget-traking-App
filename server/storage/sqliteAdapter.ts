@@ -306,9 +306,16 @@ export class SqliteAdapter implements StorageAdapter {
   async getSessionByRefreshHash(
     refreshTokenHash: string
   ): Promise<SessionRecord | null> {
+    const graceCutoff = new Date(Date.now() - 30_000).toISOString();
     const row = this.getConn()
-      .prepare("SELECT * FROM sessions WHERE refresh_token_hash = ?")
-      .get(refreshTokenHash) as Record<string, unknown> | undefined;
+      .prepare(
+        `SELECT * FROM sessions
+         WHERE refresh_token_hash = ?
+            OR (prev_refresh_token_hash = ? AND rotated_at > ?)
+         LIMIT 1`
+      )
+      .get(refreshTokenHash, refreshTokenHash, graceCutoff) as
+      Record<string, unknown> | undefined;
     return mapSqliteSession(row);
   }
 
@@ -317,12 +324,17 @@ export class SqliteAdapter implements StorageAdapter {
     nextRefreshTokenHash: string,
     nextExpiresAt: string
   ): Promise<SessionRecord | null> {
+    const now = new Date().toISOString();
     const res = this.getConn()
       .prepare(
-        `UPDATE sessions SET refresh_token_hash = ?, expires_at = ?
+        `UPDATE sessions
+         SET prev_refresh_token_hash = refresh_token_hash,
+             rotated_at = ?,
+             refresh_token_hash = ?,
+             expires_at = ?
          WHERE id = ? AND revoked_at IS NULL`
       )
-      .run(nextRefreshTokenHash, nextExpiresAt, id);
+      .run(now, nextRefreshTokenHash, nextExpiresAt, id);
     if (Number(res.changes) === 0) return null;
     return this.getSessionById(id);
   }
@@ -333,12 +345,45 @@ export class SqliteAdapter implements StorageAdapter {
       .run(new Date().toISOString(), id);
   }
 
-  async revokeUserSessions(userId: string): Promise<void> {
+  async revokeUserSessions(
+    userId: string,
+    exceptSessionId?: string
+  ): Promise<void> {
+    if (exceptSessionId) {
+      this.getConn()
+        .prepare(
+          "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND id <> ? AND revoked_at IS NULL"
+        )
+        .run(new Date().toISOString(), userId, exceptSessionId);
+      return;
+    }
     this.getConn()
       .prepare(
         "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL"
       )
       .run(new Date().toISOString(), userId);
+  }
+
+  async listSkippedRecurringKeys(userId: string): Promise<string[]> {
+    const rows = this.getConn()
+      .prepare(
+        "SELECT occurrence_key FROM skipped_recurring_occurrences WHERE user_id = ?"
+      )
+      .all(userId) as Array<{ occurrence_key: string }>;
+    return rows.map((r) => String(r.occurrence_key));
+  }
+
+  async recordSkippedRecurringKey(
+    userId: string,
+    occurrenceKey: string
+  ): Promise<void> {
+    this.getConn()
+      .prepare(
+        `INSERT INTO skipped_recurring_occurrences (user_id, occurrence_key, created_at)
+         VALUES (?, ?, ?)
+         ON CONFLICT(user_id, occurrence_key) DO NOTHING`
+      )
+      .run(userId, occurrenceKey, new Date().toISOString());
   }
 
   async consumeRateLimit(

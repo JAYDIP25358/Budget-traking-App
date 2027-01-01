@@ -26,8 +26,11 @@ export function registerAdminRoutes(app: Express): void {
     requireAdmin,
     async (req: RequestWithContext, res) => {
       const storage = await getStorage();
-      const limit = Math.min(250, Math.max(1, Number(req.query.limit) || 100));
-      const offset = Math.max(0, Number(req.query.offset) || 0);
+      const limit = Math.min(
+        250,
+        Math.max(1, Math.floor(Number(req.query.limit) || 100))
+      );
+      const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
       const logs = await storage.listAuditLogs(limit, offset);
       return res.json({ logs });
     }
@@ -348,6 +351,7 @@ export function registerAdminRoutes(app: Express): void {
       if (mobile !== undefined) patch.mobile = mobile;
       if (newPassword) {
         patch.passwordHash = await hashPassword(newPassword);
+        await storage.revokeUserSessions(admin.id, req.auth?.sessionId);
       }
 
       const updated = await storage.updateUser(admin.id, patch);

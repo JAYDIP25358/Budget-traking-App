@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { roundMoney } from "../../shared/money";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 import { CategoryBudgets, TransactionCategory } from "../types/budget";
 
 const BUDGETABLE_CATEGORIES: TransactionCategory[] = [
@@ -29,6 +30,8 @@ export const CategoryBudgetsModal: React.FC<CategoryBudgetsModalProps> = ({
 }) => {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(open, dialogRef);
 
   useEffect(() => {
     if (!open) return;
@@ -81,7 +84,10 @@ export const CategoryBudgetsModal: React.FC<CategoryBudgetsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4"
+      >
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2

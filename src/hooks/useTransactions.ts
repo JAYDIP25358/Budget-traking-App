@@ -9,6 +9,20 @@ import {
 } from "../types/budget";
 import { SyncTaskInput } from "./useTransactionSync";
 
+const MAX_BATCH_SIZE = 500;
+
+function enqueueBatches(
+  enqueue: (task: SyncTaskInput) => void,
+  items: Transaction[]
+): void {
+  for (let i = 0; i < items.length; i += MAX_BATCH_SIZE) {
+    enqueue({
+      kind: "createBatch",
+      items: items.slice(i, i + MAX_BATCH_SIZE),
+    });
+  }
+}
+
 export interface UndoPayload {
   message: string;
   restoreTransactions: Transaction[];
@@ -131,7 +145,7 @@ export function useTransactions({
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
     setTransactions(undoState.restoreTransactions);
     if (undoState.addedBatch.length > 0) {
-      enqueue({ kind: "createBatch", items: undoState.addedBatch });
+      enqueueBatches(enqueue, undoState.addedBatch);
     }
     if (undoState.removeIds && undoState.removeIds.length > 0) {
       for (const txId of undoState.removeIds) {
@@ -160,8 +174,8 @@ export function useTransactions({
       monthlyBudgetCap: nextCap,
     };
     setSettings(nextSettings);
-    setTransactions(sample);
-    enqueue({ kind: "createBatch", items: sample });
+    setTransactions((prev) => [...sample, ...prev]);
+    enqueueBatches(enqueue, sample);
     enqueue({
       kind: "patchSettings",
       patch: { baseMonthlyIncome: 0, monthlyBudgetCap: nextCap },
@@ -218,7 +232,7 @@ export function useTransactions({
       if (items.length === 0) return;
       const prevTransactions = transactions;
       setTransactions((prev) => [...items, ...prev]);
-      enqueue({ kind: "createBatch", items });
+      enqueueBatches(enqueue, items);
       showUndoToast({
         message: `Imported ${items.length} CSV ${
           items.length === 1 ? "entry" : "entries"
@@ -235,7 +249,7 @@ export function useTransactions({
     (created: Transaction[]) => {
       const prevTransactions = transactions;
       setTransactions((prev) => [...created, ...prev]);
-      enqueue({ kind: "createBatch", items: created });
+      enqueueBatches(enqueue, created);
       showUndoToast({
         message: `Logged ${created.length} ${
           created.length === 1 ? "entry" : "entries"

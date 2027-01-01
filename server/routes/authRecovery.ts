@@ -143,8 +143,14 @@ export function registerAuthRecoveryRoutes(app: Express): void {
           expiresAt,
         });
 
+        const configuredAppUrl = process.env.APP_URL?.trim();
+        if (!configuredAppUrl && isProductionEnv()) {
+          console.warn(
+            `[${req.requestId}] APP_URL is not configured in production; falling back to request host for password reset link.`
+          );
+        }
         const baseUrl = (
-          process.env.APP_URL?.trim() ||
+          configuredAppUrl ||
           `${req.protocol}://${req.get("host") || "localhost:3000"}`
         ).replace(/\/$/, "");
         const resetUrl = `${baseUrl}/?resetToken=${encodeURIComponent(rawToken)}`;
@@ -156,7 +162,10 @@ export function registerAuthRecoveryRoutes(app: Express): void {
             resetUrl,
           });
         } catch (err) {
-          console.error(`[${req.requestId}] Failed sending reset email:`, err);
+          console.error(
+            `[${req.requestId}] Password reset email delivery failed for userId=${user.id}:`,
+            err instanceof Error ? err.message : String(err)
+          );
         }
       }
 

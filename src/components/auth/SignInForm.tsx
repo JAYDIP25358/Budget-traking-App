@@ -66,6 +66,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         type="email"
         aria-label="Email"
         placeholder="name@gmail.com"
+        autoComplete="email"
         pattern={GMAIL_HTML_PATTERN}
         title={GMAIL_INPUT_TITLE}
         value={email}
@@ -95,6 +96,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         type="password"
         aria-label="Password"
         placeholder="Password"
+        autoComplete="current-password"
         value={password}
         onChange={(e) => onPasswordChange(e.target.value)}
         aria-invalid={Boolean(error)}

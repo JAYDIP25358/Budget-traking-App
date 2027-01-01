@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AlertCircle, X } from "lucide-react";
 import { getDefaultConversionRate } from "../../shared/money";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 
 interface CurrencyChangeModalProps {
   open: boolean;
@@ -20,6 +21,8 @@ export const CurrencyChangeModal: React.FC<CurrencyChangeModalProps> = ({
   onCancel,
 }) => {
   const [rateInput, setRateInput] = useState("1");
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(open, dialogRef);
 
   useEffect(() => {
     if (!open) return;
@@ -37,7 +40,12 @@ export const CurrencyChangeModal: React.FC<CurrencyChangeModalProps> = ({
   if (!open) return null;
 
   const parsedRate = parseFloat(rateInput);
-  const validRate = Number.isFinite(parsedRate) && parsedRate > 0;
+  const validRate =
+    Number.isFinite(parsedRate) && parsedRate > 0 && parsedRate <= 100000;
+  const rateError =
+    rateInput.trim() !== "" && !validRate
+      ? "Enter a valid exchange rate between 0.0001 and 100,000."
+      : null;
 
   return (
     <div
@@ -49,7 +57,10 @@ export const CurrencyChangeModal: React.FC<CurrencyChangeModalProps> = ({
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4"
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 shrink-0">
@@ -89,11 +100,23 @@ export const CurrencyChangeModal: React.FC<CurrencyChangeModalProps> = ({
             id="currency-conversion-rate"
             type="number"
             min="0.0001"
+            max="100000"
             step="any"
             value={rateInput}
             onChange={(e) => setRateInput(e.target.value)}
+            aria-invalid={Boolean(rateError)}
+            aria-describedby={rateError ? "currency-rate-error" : undefined}
             className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
           />
+          {rateError && (
+            <p
+              id="currency-rate-error"
+              role="alert"
+              className="text-[11px] text-red-600 dark:text-red-400 font-medium"
+            >
+              {rateError}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col sm:flex-row sm:justify-end gap-2 pt-1">

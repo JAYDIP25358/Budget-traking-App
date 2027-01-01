@@ -93,6 +93,10 @@ export function mapSqliteSession(
     id: String(row.id),
     userId: String(row.user_id),
     refreshTokenHash: String(row.refresh_token_hash),
+    prevRefreshTokenHash: row.prev_refresh_token_hash
+      ? String(row.prev_refresh_token_hash)
+      : null,
+    rotatedAt: row.rotated_at ? String(row.rotated_at) : null,
     expiresAt: String(row.expires_at),
     createdAt: String(row.created_at),
     revokedAt: row.revoked_at ? String(row.revoked_at) : null,

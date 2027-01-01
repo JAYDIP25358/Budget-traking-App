@@ -12,6 +12,7 @@ export type LedgerSortField = "date" | "category" | "type" | "amount";
 interface DesktopTransactionRowsProps {
   items: Transaction[];
   currencySymbol: string;
+  timezone: string;
   onSortToggle: (field: LedgerSortField) => void;
   onEditTransaction: (tx: Transaction) => void;
   onQuickRecategorize: (id: string, category: TransactionCategory) => void;
@@ -21,6 +22,7 @@ interface DesktopTransactionRowsProps {
 export const DesktopTransactionRows: React.FC<DesktopTransactionRowsProps> = ({
   items,
   currencySymbol,
+  timezone,
   onSortToggle,
   onEditTransaction,
   onQuickRecategorize,
@@ -86,6 +88,7 @@ export const DesktopTransactionRows: React.FC<DesktopTransactionRowsProps> = ({
               month: "short",
               day: "numeric",
               year: "numeric",
+              timeZone: timezone,
             }
           );
           const isIncome = tx.type === "INCOME";

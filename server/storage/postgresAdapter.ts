@@ -20,8 +20,8 @@ import {
 import {
   pgConvertUserCurrency,
   pgCreateTransactionsBatch,
-  pgFilterAndPageTransactions,
   pgGetAllUserTransactions,
+  pgListTransactionsSql,
   pgReplaceUserTransactionsForAdmin,
 } from "./postgresTransactions.ts";
 import {
@@ -49,9 +49,11 @@ export class PostgresAdapter implements StorageAdapter {
     const isLocal =
       connectionString.includes("localhost") ||
       connectionString.includes("127.0.0.1");
+    const rejectUnauthorized =
+      process.env.PG_SSL_REJECT_UNAUTHORIZED !== "false";
     this.pool = new Pool({
       connectionString,
-      ssl: isLocal ? undefined : { rejectUnauthorized: false },
+      ssl: isLocal ? undefined : { rejectUnauthorized },
       max: 5,
       connectionTimeoutMillis: 5000,
       idleTimeoutMillis: 30000,
@@ -168,8 +170,7 @@ export class PostgresAdapter implements StorageAdapter {
     page: number;
     pageSize: number;
   }> {
-    const all = await this.getAllUserTransactions(userId);
-    return pgFilterAndPageTransactions(all, options);
+    return pgListTransactionsSql(this.pool, userId, options);
   }
 
   async getAllUserTransactions(
@@ -318,9 +319,13 @@ export class PostgresAdapter implements StorageAdapter {
   async getSessionByRefreshHash(
     refreshTokenHash: string
   ): Promise<SessionRecord | null> {
+    const graceCutoff = new Date(Date.now() - 30_000).toISOString();
     const res = await this.pool.query(
-      "SELECT * FROM sessions WHERE refresh_token_hash = $1",
-      [refreshTokenHash]
+      `SELECT * FROM sessions
+       WHERE refresh_token_hash = $1
+          OR (prev_refresh_token_hash = $1 AND rotated_at > $2)
+       LIMIT 1`,
+      [refreshTokenHash, graceCutoff]
     );
     return mapPgSession(res.rows[0]);
   }
@@ -330,10 +335,15 @@ export class PostgresAdapter implements StorageAdapter {
     nextRefreshTokenHash: string,
     nextExpiresAt: string
   ): Promise<SessionRecord | null> {
+    const now = new Date().toISOString();
     const res = await this.pool.query(
-      `UPDATE sessions SET refresh_token_hash = $1, expires_at = $2
-       WHERE id = $3 AND revoked_at IS NULL`,
-      [nextRefreshTokenHash, nextExpiresAt, id]
+      `UPDATE sessions
+       SET prev_refresh_token_hash = refresh_token_hash,
+           rotated_at = $1,
+           refresh_token_hash = $2,
+           expires_at = $3
+       WHERE id = $4 AND revoked_at IS NULL`,
+      [now, nextRefreshTokenHash, nextExpiresAt, id]
     );
     if ((res.rowCount || 0) === 0) return null;
     return this.getSessionById(id);
@@ -346,10 +356,40 @@ export class PostgresAdapter implements StorageAdapter {
     ]);
   }
 
-  async revokeUserSessions(userId: string): Promise<void> {
+  async revokeUserSessions(
+    userId: string,
+    exceptSessionId?: string
+  ): Promise<void> {
+    if (exceptSessionId) {
+      await this.pool.query(
+        "UPDATE sessions SET revoked_at = $1 WHERE user_id = $2 AND id <> $3 AND revoked_at IS NULL",
+        [new Date().toISOString(), userId, exceptSessionId]
+      );
+      return;
+    }
     await this.pool.query(
       "UPDATE sessions SET revoked_at = $1 WHERE user_id = $2 AND revoked_at IS NULL",
       [new Date().toISOString(), userId]
+    );
+  }
+
+  async listSkippedRecurringKeys(userId: string): Promise<string[]> {
+    const res = await this.pool.query(
+      "SELECT occurrence_key FROM skipped_recurring_occurrences WHERE user_id = $1",
+      [userId]
+    );
+    return res.rows.map((r) => String(r.occurrence_key));
+  }
+
+  async recordSkippedRecurringKey(
+    userId: string,
+    occurrenceKey: string
+  ): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO skipped_recurring_occurrences (user_id, occurrence_key, created_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (user_id, occurrence_key) DO NOTHING`,
+      [userId, occurrenceKey, new Date().toISOString()]
     );
   }
 

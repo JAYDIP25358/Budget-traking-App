@@ -73,6 +73,12 @@ export function mapPgSession(
     id: String(row.id),
     userId: String(row.user_id),
     refreshTokenHash: String(row.refresh_token_hash),
+    prevRefreshTokenHash: row.prev_refresh_token_hash
+      ? String(row.prev_refresh_token_hash)
+      : null,
+    rotatedAt: row.rotated_at
+      ? new Date(String(row.rotated_at)).toISOString()
+      : null,
     expiresAt: new Date(String(row.expires_at)).toISOString(),
     createdAt: new Date(String(row.created_at)).toISOString(),
     revokedAt: row.revoked_at

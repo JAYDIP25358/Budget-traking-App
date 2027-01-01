@@ -152,6 +152,8 @@ export function openAndInitSqlite(dbPath: string): DatabaseSync {
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       refresh_token_hash TEXT NOT NULL,
+      prev_refresh_token_hash TEXT,
+      rotated_at TEXT,
       expires_at TEXT NOT NULL,
       created_at TEXT NOT NULL,
       revoked_at TEXT
@@ -190,7 +192,29 @@ export function openAndInitSqlite(dbPath: string): DatabaseSync {
       updated_at TEXT NOT NULL,
       PRIMARY KEY (user_id, month_key)
     );
+
+    CREATE TABLE IF NOT EXISTS skipped_recurring_occurrences (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      occurrence_key TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, occurrence_key)
+    );
   `);
+
+  // Safe migration for existing SQLite databases missing session rotation grace columns
+  const sessionCols = conn
+    .prepare("PRAGMA table_info(sessions)")
+    .all() as Array<{ name: string }>;
+  const colNames = new Set(sessionCols.map((c) => c.name));
+  if (!colNames.has("prev_refresh_token_hash")) {
+    conn.exec("ALTER TABLE sessions ADD COLUMN prev_refresh_token_hash TEXT;");
+  }
+  if (!colNames.has("rotated_at")) {
+    conn.exec("ALTER TABLE sessions ADD COLUMN rotated_at TEXT;");
+  }
+  conn.exec(
+    "CREATE INDEX IF NOT EXISTS idx_sessions_prev_refresh ON sessions(prev_refresh_token_hash);"
+  );
 
   return conn;
 }

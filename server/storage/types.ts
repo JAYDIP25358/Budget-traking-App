@@ -87,6 +87,8 @@ export interface SessionRecord {
   id: string;
   userId: string;
   refreshTokenHash: string;
+  prevRefreshTokenHash?: string | null;
+  rotatedAt?: string | null;
   expiresAt: string;
   createdAt: string;
   revokedAt: string | null;
@@ -232,7 +234,14 @@ export interface StorageAdapter {
     nextExpiresAt: string
   ): Promise<SessionRecord | null>;
   revokeSession(id: string): Promise<void>;
-  revokeUserSessions(userId: string): Promise<void>;
+  revokeUserSessions(userId: string, exceptSessionId?: string): Promise<void>;
+
+  // Skipped recurring occurrences (tombstones)
+  listSkippedRecurringKeys(userId: string): Promise<string[]>;
+  recordSkippedRecurringKey(
+    userId: string,
+    occurrenceKey: string
+  ): Promise<void>;
 
   // Rate limits
   consumeRateLimit(

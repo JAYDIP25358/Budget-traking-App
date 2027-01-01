@@ -62,7 +62,11 @@ export const DesktopAuthSlideContainer: React.FC<
       isSignUpActive ? "right-panel-active" : ""
     }`}
   >
-    <div className="auth-forms-container auth-sign-up-container">
+    <div
+      className="auth-forms-container auth-sign-up-container"
+      aria-hidden={!isSignUpActive}
+      inert={!isSignUpActive ? true : undefined}
+    >
       <SignUpForm
         idPrefix="desktop"
         name={signUpName}
@@ -80,7 +84,11 @@ export const DesktopAuthSlideContainer: React.FC<
       />
     </div>
 
-    <div className="auth-forms-container auth-sign-in-container">
+    <div
+      className="auth-forms-container auth-sign-in-container"
+      aria-hidden={isSignUpActive}
+      inert={isSignUpActive ? true : undefined}
+    >
       <SignInForm
         idPrefix="desktop"
         email={signInEmail}

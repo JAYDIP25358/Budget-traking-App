@@ -225,22 +225,34 @@ export const Dashboard: React.FC<DashboardProps> = ({
               budgetStatusClass={metrics.budgetStatusClass}
               isEditingIncome={settingsHook.isEditingIncome}
               incomeInput={settingsHook.incomeInput}
+              incomeError={settingsHook.incomeError}
               onStartEditIncome={() => {
                 settingsHook.setIncomeInput(
                   String(metrics.currentSummary.totalIncome)
                 );
+                settingsHook.setIncomeError(null);
                 settingsHook.setIsEditingIncome(true);
               }}
-              onChangeIncomeInput={settingsHook.setIncomeInput}
+              onChangeIncomeInput={(val) => {
+                settingsHook.setIncomeInput(val);
+                settingsHook.setIncomeError(null);
+              }}
               onSubmitIncome={settingsHook.handleSaveIncome}
+              onCancelIncome={settingsHook.handleCancelIncome}
               isEditingCap={settingsHook.isEditingCap}
               capInput={settingsHook.capInput}
+              capError={settingsHook.capError}
               onStartEditCap={() => {
                 settingsHook.setCapInput(String(settings.monthlyBudgetCap));
+                settingsHook.setCapError(null);
                 settingsHook.setIsEditingCap(true);
               }}
-              onChangeCapInput={settingsHook.setCapInput}
+              onChangeCapInput={(val) => {
+                settingsHook.setCapInput(val);
+                settingsHook.setCapError(null);
+              }}
               onSubmitCap={settingsHook.handleSaveCap}
+              onCancelCap={settingsHook.handleCancelCap}
               categoryAlerts={metrics.categoryAlerts}
               onAdjustCategoryCaps={() =>
                 settingsHook.setIsCategoryBudgetsOpen(true)
@@ -349,6 +361,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
         navItems={DASHBOARD_NAV_ITEMS}
         activeSection={activeSection}
         isListening={cmdHook.voice.isListening}
+        isVoiceSupported={cmdHook.voice.isSupported}
+        isProcessing={cmdHook.isProcessingCommand}
         onSelectSection={setActiveSection}
         onToggleListening={cmdHook.voice.toggleListening}
       />

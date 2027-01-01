@@ -13,6 +13,7 @@ import {
   handleGmailEmailPaste,
   isValidGmailEmail,
 } from "../../utils/gmailValidation";
+import { ConfirmDialog } from "../ConfirmDialog";
 import { AdminClientLedger } from "./AdminClientLedger";
 
 interface AdminClientDetailProps {
@@ -38,7 +39,7 @@ interface AdminClientDetailProps {
       monthlyBudgetCap: number;
       currencySymbol: string;
     }
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   onAddTransaction: (
     client: AdminClientRecord,
     tx: {
@@ -82,6 +83,9 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
     String(client.settings.monthlyBudgetCap)
   );
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [pendingResetScope, setPendingResetScope] = useState<
+    "spending" | "budget_cap" | "income" | "all" | null
+  >(null);
 
   const sym = client.settings.currencySymbol;
 
@@ -92,7 +96,7 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
       setEmailError(GMAIL_ERROR_MESSAGE);
       return;
     }
-    await onSaveEdits(client, {
+    const ok = await onSaveEdits(client, {
       name: editName,
       email: editEmail,
       mobile: editMobile,
@@ -101,7 +105,9 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
       monthlyBudgetCap: Math.max(0, parseFloat(editBudgetCap) || 0),
       currencySymbol: editCurrency,
     });
-    setEditNewPassword("");
+    if (ok) {
+      setEditNewPassword("");
+    }
   };
 
   return (
@@ -245,7 +251,7 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
               key={scope}
               type="button"
               disabled={isSaving}
-              onClick={() => void onResetScope(client.user.id, scope)}
+              onClick={() => setPendingResetScope(scope)}
               className={
                 primary
                   ? "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#ff4b2b] hover:bg-[#ff3b1a] text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -269,10 +275,14 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            <label
+              htmlFor="admin-client-name"
+              className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1"
+            >
               Name
             </label>
             <input
+              id="admin-client-name"
               type="text"
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
@@ -281,10 +291,14 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            <label
+              htmlFor="admin-client-email"
+              className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1"
+            >
               Gmail
             </label>
             <input
+              id="admin-client-email"
               type="email"
               placeholder="name@gmail.com"
               pattern={GMAIL_HTML_PATTERN}
@@ -316,10 +330,14 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
             )}
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            <label
+              htmlFor="admin-client-mobile"
+              className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1"
+            >
               Mobile Number
             </label>
             <input
+              id="admin-client-mobile"
               type="tel"
               value={editMobile}
               onChange={(e) => setEditMobile(e.target.value)}
@@ -328,10 +346,14 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            <label
+              htmlFor="admin-client-income"
+              className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1"
+            >
               Base Monthly Income
             </label>
             <input
+              id="admin-client-income"
               type="number"
               step="any"
               value={editBaseIncome}
@@ -340,10 +362,14 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            <label
+              htmlFor="admin-client-cap"
+              className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1"
+            >
               Total Budget (Monthly Spending Limit)
             </label>
             <input
+              id="admin-client-cap"
               type="number"
               min={0}
               step="any"
@@ -353,10 +379,14 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            <label
+              htmlFor="admin-client-currency"
+              className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1"
+            >
               Currency Symbol
             </label>
             <select
+              id="admin-client-currency"
               value={editCurrency}
               onChange={(e) => setEditCurrency(e.target.value)}
               className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none"
@@ -368,10 +398,14 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            <label
+              htmlFor="admin-client-password"
+              className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1"
+            >
               Reset Password (optional, min 8 chars)
             </label>
             <input
+              id="admin-client-password"
               type="password"
               value={editNewPassword}
               onChange={(e) => setEditNewPassword(e.target.value)}
@@ -399,6 +433,30 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
         isSaving={isSaving}
         onAddTransaction={(tx) => onAddTransaction(client, tx)}
         onRemoveTransaction={(txId) => onRemoveTransaction(client, txId)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingResetScope)}
+        title="Confirm Account Reset"
+        description={
+          pendingResetScope === "all"
+            ? `This will permanently clear ALL transactions, income, and budget cap for ${client.user.name}.`
+            : pendingResetScope === "spending"
+              ? `This will permanently delete ALL expense transactions for ${client.user.name}.`
+              : pendingResetScope === "income"
+                ? `This will permanently reset base income and delete ALL income transactions for ${client.user.name}.`
+                : `This will reset the monthly budget cap to 0 for ${client.user.name}.`
+        }
+        confirmLabel="Confirm Reset"
+        danger
+        onConfirm={() => {
+          const scope = pendingResetScope;
+          setPendingResetScope(null);
+          if (scope) {
+            void onResetScope(client.user.id, scope);
+          }
+        }}
+        onCancel={() => setPendingResetScope(null)}
       />
     </div>
   );

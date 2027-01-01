@@ -6,6 +6,8 @@ interface MobileBottomNavProps {
   navItems: DashboardNavItem[];
   activeSection: DashboardSection;
   isListening: boolean;
+  isVoiceSupported?: boolean;
+  isProcessing?: boolean;
   onSelectSection: (section: DashboardSection) => void;
   onToggleListening: () => void;
 }
@@ -14,6 +16,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   navItems,
   activeSection,
   isListening,
+  isVoiceSupported = true,
+  isProcessing = false,
   onSelectSection,
   onToggleListening,
 }) => (
@@ -40,22 +44,25 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       );
     })}
 
-    <button
-      type="button"
-      onClick={onToggleListening}
-      aria-label={isListening ? "Stop listening" : "Voice command"}
-      className={`-mt-6 w-12 h-12 rounded-full flex items-center justify-center text-white shadow-login transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#ff4b2b] cursor-pointer ${
-        isListening
-          ? "bg-slate-900 dark:bg-white dark:text-slate-900"
-          : "bg-gradient-to-r from-[#ff4b2b] to-[#ff416c]"
-      }`}
-    >
-      {isListening ? (
-        <MicOff className="w-5 h-5" aria-hidden="true" />
-      ) : (
-        <Mic className="w-5 h-5" aria-hidden="true" />
-      )}
-    </button>
+    {isVoiceSupported && (
+      <button
+        type="button"
+        disabled={isProcessing}
+        onClick={onToggleListening}
+        aria-label={isListening ? "Stop listening" : "Voice command"}
+        className={`-mt-6 w-12 h-12 rounded-full flex items-center justify-center text-white shadow-login transition-transform active:scale-95 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#ff4b2b] cursor-pointer ${
+          isListening
+            ? "bg-slate-900 dark:bg-white dark:text-slate-900"
+            : "bg-gradient-to-r from-[#ff4b2b] to-[#ff416c]"
+        }`}
+      >
+        {isListening ? (
+          <MicOff className="w-5 h-5" aria-hidden="true" />
+        ) : (
+          <Mic className="w-5 h-5" aria-hidden="true" />
+        )}
+      </button>
+    )}
 
     {navItems.slice(2).map((item) => {
       const Icon = item.icon;

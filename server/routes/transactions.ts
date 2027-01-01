@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { type Express } from "express";
 import { z } from "zod";
 import { toMinorUnits } from "../../shared/money.ts";
+import { getLocalDateParts } from "../../shared/summary.ts";
 import {
   settingsPatchSchema,
   transactionBatchCreateSchema,
@@ -9,6 +10,7 @@ import {
   transactionPatchSchema,
 } from "../../shared/schemas.ts";
 import {
+  TRANSACTION_CATEGORIES,
   type TransactionCategory,
   type TransactionSource,
   type VoiceLanguage,
@@ -109,10 +111,10 @@ export function registerTransactionRoutes(app: Express): void {
       const userId = req.auth!.userId;
       const settings = await storage.getSettings(userId);
 
-      const page = Math.max(1, Number(req.query.page) || 1);
+      const page = Math.max(1, Math.floor(Number(req.query.page) || 1));
       const pageSize = Math.min(
         200,
-        Math.max(1, Number(req.query.pageSize) || 50)
+        Math.max(1, Math.floor(Number(req.query.pageSize) || 50))
       );
       const monthKey =
         typeof req.query.month === "string" &&
@@ -125,17 +127,9 @@ export function registerTransactionRoutes(app: Express): void {
           : "ALL";
       const category =
         typeof req.query.category === "string" &&
-        (
-          [
-            "Food",
-            "Travel",
-            "Bills",
-            "Shopping",
-            "Entertainment",
-            "Allowance",
-            "Other",
-          ] as const
-        ).includes(req.query.category as TransactionCategory)
+        TRANSACTION_CATEGORIES.includes(
+          req.query.category as TransactionCategory
+        )
           ? (req.query.category as TransactionCategory)
           : "ALL";
       const recurringOnly = req.query.recurringOnly === "true";
@@ -272,12 +266,23 @@ export function registerTransactionRoutes(app: Express): void {
     requireAuth,
     async (req: RequestWithContext, res) => {
       const storage = await getStorage();
-      const deleted = await storage.deleteTransaction(
-        req.auth!.userId,
-        req.params.id
-      );
+      const userId = req.auth!.userId;
+      const existing = await storage.getTransactionById(userId, req.params.id);
+      if (!existing) {
+        return res.status(404).json({ error: "Transaction not found." });
+      }
+      const deleted = await storage.deleteTransaction(userId, req.params.id);
       if (!deleted) {
         return res.status(404).json({ error: "Transaction not found." });
+      }
+      if (existing.recurringParentId) {
+        const settings = await storage.getSettings(userId);
+        const parts = getLocalDateParts(existing.date, settings.timezone);
+        const periodKey =
+          existing.recurringFrequency === "weekly"
+            ? `${existing.recurringParentId}:${parts.dateKey}`
+            : `${existing.recurringParentId}:${parts.monthKey}`;
+        await storage.recordSkippedRecurringKey(userId, periodKey);
       }
       return res.json({ ok: true });
     }
@@ -310,15 +315,34 @@ export function registerTransactionRoutes(app: Express): void {
 
       const data = parsed.data;
       if (data.currencySymbol && data.convertExisting) {
-        const multiplier = data.conversionRate || 1;
-        const converted = await storage.convertUserCurrency(
+        if (!data.conversionRate || data.conversionRate <= 0) {
+          return res.status(400).json({
+            error: "conversionRate is required when convertExisting is true.",
+          });
+        }
+        let updated = await storage.convertUserCurrency(
           userId,
           data.currencySymbol,
-          multiplier
+          data.conversionRate
         );
+        const remainingPatch = toStoredSettingsPatch({
+          ...data,
+          currencySymbol: undefined,
+        });
+        if (Object.keys(remainingPatch).length > 0) {
+          updated = await storage.upsertSettings(userId, remainingPatch);
+        }
+        if (data.timezone || data.voiceLang) {
+          await storage.updateUser(userId, {
+            ...(data.timezone ? { timezone: data.timezone } : {}),
+            ...(data.voiceLang
+              ? { voiceLang: data.voiceLang as VoiceLanguage }
+              : {}),
+          });
+        }
         const txs = await storage.getAllUserTransactions(userId);
         return res.json({
-          settings: toPublicSettings(converted),
+          settings: toPublicSettings(updated),
           transactions: txs.map(toPublicTransaction),
         });
       }

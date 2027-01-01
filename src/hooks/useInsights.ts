@@ -30,6 +30,7 @@ export function useInsights({
     if (initialTransactions.length === 0) return;
     let active = true;
     const controller = new AbortController();
+    setIsLoadingInsights(true);
     fetchAIInsights(
       initialTransactions,
       initialSettings.monthlyBudgetCap,
@@ -46,6 +47,9 @@ export function useInsights({
       })
       .catch(() => {
         // Offline fallback is handled inside fetchAIInsights
+      })
+      .finally(() => {
+        if (active && !controller.signal.aborted) setIsLoadingInsights(false);
       });
     return () => {
       active = false;

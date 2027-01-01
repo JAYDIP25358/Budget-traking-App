@@ -98,26 +98,36 @@ export const transactionPatchSchema = z
     message: "At least one field must be provided to update.",
   });
 
-export const settingsPatchSchema = z.object({
-  baseMonthlyIncome: z
-    .number()
-    .finite()
-    .min(-1_000_000_000)
-    .max(1_000_000_000)
-    .optional(),
-  monthlyBudgetCap: z.number().finite().min(0).max(1_000_000_000).optional(),
-  currencySymbol: z
-    .enum(SUPPORTED_CURRENCIES as unknown as [string, ...string[]])
-    .optional(),
-  convertExisting: z.boolean().optional(),
-  conversionRate: z.number().finite().positive().max(100000).optional(),
-  voiceReadoutEnabled: z.boolean().optional(),
-  timezone: timezoneSchema.optional(),
-  voiceLang: z
-    .enum(SUPPORTED_VOICE_LANGS as unknown as [string, ...string[]])
-    .optional(),
-  categoryBudgets: categoryBudgetsSchema,
-});
+export const settingsPatchSchema = z
+  .object({
+    baseMonthlyIncome: z
+      .number()
+      .finite()
+      .min(-1_000_000_000)
+      .max(1_000_000_000)
+      .optional(),
+    monthlyBudgetCap: z.number().finite().min(0).max(1_000_000_000).optional(),
+    currencySymbol: z
+      .enum(SUPPORTED_CURRENCIES as unknown as [string, ...string[]])
+      .optional(),
+    convertExisting: z.boolean().optional(),
+    conversionRate: z.number().finite().positive().max(100000).optional(),
+    voiceReadoutEnabled: z.boolean().optional(),
+    timezone: timezoneSchema.optional(),
+    voiceLang: z
+      .enum(SUPPORTED_VOICE_LANGS as unknown as [string, ...string[]])
+      .optional(),
+    categoryBudgets: categoryBudgetsSchema,
+  })
+  .superRefine((data, ctx) => {
+    if (data.convertExisting && !data.conversionRate) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["conversionRate"],
+        message: "conversionRate is required when convertExisting is true.",
+      });
+    }
+  });
 
 export const registerSchema = z.object({
   name: z.string().trim().min(1, "Full name is required.").max(80),

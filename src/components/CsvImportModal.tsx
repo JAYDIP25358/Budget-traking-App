@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FileSpreadsheet, Upload, X } from "lucide-react";
 import { formatMoneyNumber } from "../../shared/money";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 import { Transaction } from "../types/budget";
 import {
   CsvColumnMapping,
@@ -34,6 +35,8 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
     amount: 1,
   });
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(open, dialogRef);
 
   useEffect(() => {
     if (!open) return;
@@ -87,6 +90,8 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
       setMapping(inferCsvColumnMapping(hdr));
     } catch {
       setError("Could not read CSV file.");
+    } finally {
+      e.target.value = "";
     }
   };
 
@@ -100,7 +105,10 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-2xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4 max-h-[90vh] overflow-y-auto"
+      >
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-[#ff4b2b]/10 text-[#ff4b2b] shrink-0">
@@ -209,6 +217,12 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
               <span className="text-slate-500 dark:text-slate-400">
                 Invalid/zero rows skipped: {preview.invalidCount}
               </span>
+              {preview.items.length > 500 && (
+                <span className="text-amber-700 dark:text-amber-400 font-medium">
+                  Large import: will sync in batches of 500 rows (
+                  {Math.ceil(preview.items.length / 500)} batches).
+                </span>
+              )}
             </div>
 
             {preview.items.length > 0 && (

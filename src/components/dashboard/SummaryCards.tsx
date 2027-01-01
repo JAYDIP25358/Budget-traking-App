@@ -15,14 +15,18 @@ interface SummaryCardsProps {
   budgetStatusClass: string;
   isEditingIncome: boolean;
   incomeInput: string;
+  incomeError?: string | null;
   onStartEditIncome: () => void;
   onChangeIncomeInput: (val: string) => void;
   onSubmitIncome: (e: React.FormEvent) => void;
+  onCancelIncome?: () => void;
   isEditingCap: boolean;
   capInput: string;
+  capError?: string | null;
   onStartEditCap: () => void;
   onChangeCapInput: (val: string) => void;
   onSubmitCap: (e: React.FormEvent) => void;
+  onCancelCap?: () => void;
   categoryAlerts: CategoryBudgetProgress[];
   onAdjustCategoryCaps: () => void;
 }

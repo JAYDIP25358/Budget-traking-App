@@ -312,6 +312,14 @@ var settingsPatchSchema = z.object({
   timezone: timezoneSchema.optional(),
   voiceLang: z.enum(SUPPORTED_VOICE_LANGS).optional(),
   categoryBudgets: categoryBudgetsSchema
+}).superRefine((data, ctx) => {
+  if (data.convertExisting && !data.conversionRate) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["conversionRate"],
+      message: "conversionRate is required when convertExisting is true."
+    });
+  }
 });
 var registerSchema = z.object({
   name: z.string().trim().min(1, "Full name is required.").max(80),
@@ -455,11 +463,11 @@ function compareYmd(a, b) {
   if (a.month !== b.month) return a.month - b.month;
   return a.day - b.day;
 }
-function generateDueRecurringTransactions(userId, existingTransactions, timezone = "Asia/Kolkata", now = /* @__PURE__ */ new Date()) {
+function generateDueRecurringTransactions(userId, existingTransactions, timezone = "Asia/Kolkata", now = /* @__PURE__ */ new Date(), skippedKeys = /* @__PURE__ */ new Set()) {
   const tz = normalizeTimezone(timezone);
   const today = getLocalDateParts(now, tz);
   const existingIds = new Set(existingTransactions.map((t) => t.id));
-  const existingPeriodKeys = /* @__PURE__ */ new Set();
+  const existingPeriodKeys = new Set(skippedKeys);
   for (const tx of existingTransactions) {
     if (tx.recurringParentId) {
       const parts = getLocalDateParts(tx.date, tz);
@@ -648,12 +656,17 @@ async function initPgSchema(pool) {
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       refresh_token_hash TEXT NOT NULL,
+      prev_refresh_token_hash TEXT,
+      rotated_at TIMESTAMPTZ,
       expires_at TIMESTAMPTZ NOT NULL,
       created_at TIMESTAMPTZ NOT NULL,
       revoked_at TIMESTAMPTZ
     );
+    ALTER TABLE sessions ADD COLUMN IF NOT EXISTS prev_refresh_token_hash TEXT;
+    ALTER TABLE sessions ADD COLUMN IF NOT EXISTS rotated_at TIMESTAMPTZ;
     CREATE INDEX IF NOT EXISTS idx_pg_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_pg_sessions_refresh ON sessions(refresh_token_hash);
+    CREATE INDEX IF NOT EXISTS idx_pg_sessions_prev_refresh ON sessions(prev_refresh_token_hash);
 
     CREATE TABLE IF NOT EXISTS rate_limits (
       key TEXT PRIMARY KEY,
@@ -685,6 +698,13 @@ async function initPgSchema(pool) {
       insights_json TEXT NOT NULL,
       updated_at TIMESTAMPTZ NOT NULL,
       PRIMARY KEY (user_id, month_key)
+    );
+
+    CREATE TABLE IF NOT EXISTS skipped_recurring_occurrences (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      occurrence_key TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL,
+      PRIMARY KEY (user_id, occurrence_key)
     );
   `);
 }
@@ -807,6 +827,8 @@ function mapPgSession(row) {
     id: String(row.id),
     userId: String(row.user_id),
     refreshTokenHash: String(row.refresh_token_hash),
+    prevRefreshTokenHash: row.prev_refresh_token_hash ? String(row.prev_refresh_token_hash) : null,
+    rotatedAt: row.rotated_at ? new Date(String(row.rotated_at)).toISOString() : null,
     expiresAt: new Date(String(row.expires_at)).toISOString(),
     createdAt: new Date(String(row.created_at)).toISOString(),
     revokedAt: row.revoked_at ? new Date(String(row.revoked_at)).toISOString() : null
@@ -1029,48 +1051,65 @@ async function pgConvertUserCurrency(pool, userId, nextCurrencySymbol, multiplie
     };
   });
 }
-function pgFilterAndPageTransactions(all, options = {}) {
+async function pgListTransactionsSql(pool, userId, options = {}) {
   const tz = normalizeTimezone(options.timezone);
+  const conditions = ["user_id = $1"];
+  const params = [userId];
+  if (options.monthKey) {
+    params.push(tz, options.monthKey);
+    conditions.push(
+      `to_char(date AT TIME ZONE $${params.length - 1}, 'YYYY-MM') = $${params.length}`
+    );
+  }
+  if (options.type && options.type !== "ALL") {
+    params.push(options.type);
+    conditions.push(`type = $${params.length}`);
+  }
+  if (options.category && options.category !== "ALL") {
+    params.push(options.category);
+    conditions.push(`category = $${params.length}`);
+  }
+  if (options.recurringOnly) {
+    conditions.push("is_recurring = TRUE");
+  }
   const q = (options.search || "").trim().toLowerCase();
-  const filtered = all.filter((tx) => {
-    if (options.monthKey && getLocalDateParts(tx.date, tz).monthKey !== options.monthKey) {
-      return false;
-    }
-    if (options.type && options.type !== "ALL" && tx.type !== options.type) {
-      return false;
-    }
-    if (options.category && options.category !== "ALL" && tx.category !== options.category) {
-      return false;
-    }
-    if (options.recurringOnly && !tx.isRecurring) {
-      return false;
-    }
-    if (q && !tx.title.toLowerCase().includes(q) && !tx.category.toLowerCase().includes(q)) {
-      return false;
-    }
-    return true;
-  });
-  const sortBy = options.sortBy || "date";
-  const sortAsc = options.sortDir === "asc";
-  filtered.sort((a, b) => {
-    let cmp = 0;
-    if (sortBy === "date") {
-      cmp = new Date(a.date).getTime() - new Date(b.date).getTime();
-    } else if (sortBy === "category") {
-      cmp = a.category.localeCompare(b.category);
-    } else if (sortBy === "type") {
-      cmp = a.type.localeCompare(b.type);
-    } else if (sortBy === "amount") {
-      cmp = a.amountMinor - b.amountMinor;
-    }
-    return sortAsc ? cmp : -cmp;
-  });
-  const total = filtered.length;
-  const pageSize = Math.min(200, Math.max(1, options.pageSize || 50));
-  const page = Math.max(1, options.page || 1);
-  const start = (page - 1) * pageSize;
+  if (q) {
+    const escaped = q.replace(/[\\%_]/g, "\\$&");
+    params.push(`%${escaped}%`);
+    conditions.push(
+      `(LOWER(title) LIKE $${params.length} ESCAPE '\\' OR LOWER(category) LIKE $${params.length} ESCAPE '\\')`
+    );
+  }
+  const whereSql = conditions.join(" AND ");
+  const sortColMap = {
+    date: "date",
+    category: "category",
+    type: "type",
+    amount: "amount_minor"
+  };
+  const orderCol = sortColMap[options.sortBy || "date"] || "date";
+  const orderDir = options.sortDir === "asc" ? "ASC" : "DESC";
+  const pageSize = Math.min(
+    200,
+    Math.max(1, Math.floor(options.pageSize || 50))
+  );
+  const page = Math.max(1, Math.floor(options.page || 1));
+  const offset = (page - 1) * pageSize;
+  const countRes = await pool.query(
+    `SELECT COUNT(*)::int AS total FROM transactions WHERE ${whereSql}`,
+    params
+  );
+  const total = Number(countRes.rows[0]?.total || 0);
+  const listParams = [...params, pageSize, offset];
+  const dataRes = await pool.query(
+    `SELECT * FROM transactions
+     WHERE ${whereSql}
+     ORDER BY ${orderCol} ${orderDir}, id ASC
+     LIMIT $${listParams.length - 1} OFFSET $${listParams.length}`,
+    listParams
+  );
   return {
-    items: filtered.slice(start, start + pageSize),
+    items: dataRes.rows.map(mapPgTransaction),
     total,
     page,
     pageSize
@@ -1321,9 +1360,10 @@ var PostgresAdapter = class {
   constructor(connectionString) {
     this.initialized = false;
     const isLocal = connectionString.includes("localhost") || connectionString.includes("127.0.0.1");
+    const rejectUnauthorized = process.env.PG_SSL_REJECT_UNAUTHORIZED !== "false";
     this.pool = new Pool({
       connectionString,
-      ssl: isLocal ? void 0 : { rejectUnauthorized: false },
+      ssl: isLocal ? void 0 : { rejectUnauthorized },
       max: 5,
       connectionTimeoutMillis: 5e3,
       idleTimeoutMillis: 3e4
@@ -1391,8 +1431,7 @@ var PostgresAdapter = class {
     );
   }
   async listTransactions(userId, options = {}) {
-    const all = await this.getAllUserTransactions(userId);
-    return pgFilterAndPageTransactions(all, options);
+    return pgListTransactionsSql(this.pool, userId, options);
   }
   async getAllUserTransactions(userId) {
     return pgGetAllUserTransactions(this.pool, userId);
@@ -1485,17 +1524,26 @@ var PostgresAdapter = class {
     return mapPgSession(res.rows[0]);
   }
   async getSessionByRefreshHash(refreshTokenHash) {
+    const graceCutoff = new Date(Date.now() - 3e4).toISOString();
     const res = await this.pool.query(
-      "SELECT * FROM sessions WHERE refresh_token_hash = $1",
-      [refreshTokenHash]
+      `SELECT * FROM sessions
+       WHERE refresh_token_hash = $1
+          OR (prev_refresh_token_hash = $1 AND rotated_at > $2)
+       LIMIT 1`,
+      [refreshTokenHash, graceCutoff]
     );
     return mapPgSession(res.rows[0]);
   }
   async rotateSession(id, nextRefreshTokenHash, nextExpiresAt) {
+    const now = (/* @__PURE__ */ new Date()).toISOString();
     const res = await this.pool.query(
-      `UPDATE sessions SET refresh_token_hash = $1, expires_at = $2
-       WHERE id = $3 AND revoked_at IS NULL`,
-      [nextRefreshTokenHash, nextExpiresAt, id]
+      `UPDATE sessions
+       SET prev_refresh_token_hash = refresh_token_hash,
+           rotated_at = $1,
+           refresh_token_hash = $2,
+           expires_at = $3
+       WHERE id = $4 AND revoked_at IS NULL`,
+      [now, nextRefreshTokenHash, nextExpiresAt, id]
     );
     if ((res.rowCount || 0) === 0) return null;
     return this.getSessionById(id);
@@ -1506,10 +1554,32 @@ var PostgresAdapter = class {
       id
     ]);
   }
-  async revokeUserSessions(userId) {
+  async revokeUserSessions(userId, exceptSessionId) {
+    if (exceptSessionId) {
+      await this.pool.query(
+        "UPDATE sessions SET revoked_at = $1 WHERE user_id = $2 AND id <> $3 AND revoked_at IS NULL",
+        [(/* @__PURE__ */ new Date()).toISOString(), userId, exceptSessionId]
+      );
+      return;
+    }
     await this.pool.query(
       "UPDATE sessions SET revoked_at = $1 WHERE user_id = $2 AND revoked_at IS NULL",
       [(/* @__PURE__ */ new Date()).toISOString(), userId]
+    );
+  }
+  async listSkippedRecurringKeys(userId) {
+    const res = await this.pool.query(
+      "SELECT occurrence_key FROM skipped_recurring_occurrences WHERE user_id = $1",
+      [userId]
+    );
+    return res.rows.map((r) => String(r.occurrence_key));
+  }
+  async recordSkippedRecurringKey(userId, occurrenceKey) {
+    await this.pool.query(
+      `INSERT INTO skipped_recurring_occurrences (user_id, occurrence_key, created_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (user_id, occurrence_key) DO NOTHING`,
+      [userId, occurrenceKey, (/* @__PURE__ */ new Date()).toISOString()]
     );
   }
   async consumeRateLimit(key, maxAttempts, windowMs, lockoutMs) {
@@ -1663,6 +1733,8 @@ function openAndInitSqlite(dbPath) {
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       refresh_token_hash TEXT NOT NULL,
+      prev_refresh_token_hash TEXT,
+      rotated_at TEXT,
       expires_at TEXT NOT NULL,
       created_at TEXT NOT NULL,
       revoked_at TEXT
@@ -1701,7 +1773,25 @@ function openAndInitSqlite(dbPath) {
       updated_at TEXT NOT NULL,
       PRIMARY KEY (user_id, month_key)
     );
+
+    CREATE TABLE IF NOT EXISTS skipped_recurring_occurrences (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      occurrence_key TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, occurrence_key)
+    );
   `);
+  const sessionCols = conn.prepare("PRAGMA table_info(sessions)").all();
+  const colNames = new Set(sessionCols.map((c) => c.name));
+  if (!colNames.has("prev_refresh_token_hash")) {
+    conn.exec("ALTER TABLE sessions ADD COLUMN prev_refresh_token_hash TEXT;");
+  }
+  if (!colNames.has("rotated_at")) {
+    conn.exec("ALTER TABLE sessions ADD COLUMN rotated_at TEXT;");
+  }
+  conn.exec(
+    "CREATE INDEX IF NOT EXISTS idx_sessions_prev_refresh ON sessions(prev_refresh_token_hash);"
+  );
   return conn;
 }
 function mapSqliteUser(row) {
@@ -1834,6 +1924,8 @@ function mapSqliteSession(row) {
     id: String(row.id),
     userId: String(row.user_id),
     refreshTokenHash: String(row.refresh_token_hash),
+    prevRefreshTokenHash: row.prev_refresh_token_hash ? String(row.prev_refresh_token_hash) : null,
+    rotatedAt: row.rotated_at ? String(row.rotated_at) : null,
     expiresAt: String(row.expires_at),
     createdAt: String(row.created_at),
     revokedAt: row.revoked_at ? String(row.revoked_at) : null
@@ -2468,24 +2560,54 @@ var SqliteAdapter = class {
     return mapSqliteSession(row);
   }
   async getSessionByRefreshHash(refreshTokenHash) {
-    const row = this.getConn().prepare("SELECT * FROM sessions WHERE refresh_token_hash = ?").get(refreshTokenHash);
+    const graceCutoff = new Date(Date.now() - 3e4).toISOString();
+    const row = this.getConn().prepare(
+      `SELECT * FROM sessions
+         WHERE refresh_token_hash = ?
+            OR (prev_refresh_token_hash = ? AND rotated_at > ?)
+         LIMIT 1`
+    ).get(refreshTokenHash, refreshTokenHash, graceCutoff);
     return mapSqliteSession(row);
   }
   async rotateSession(id, nextRefreshTokenHash, nextExpiresAt) {
+    const now = (/* @__PURE__ */ new Date()).toISOString();
     const res = this.getConn().prepare(
-      `UPDATE sessions SET refresh_token_hash = ?, expires_at = ?
+      `UPDATE sessions
+         SET prev_refresh_token_hash = refresh_token_hash,
+             rotated_at = ?,
+             refresh_token_hash = ?,
+             expires_at = ?
          WHERE id = ? AND revoked_at IS NULL`
-    ).run(nextRefreshTokenHash, nextExpiresAt, id);
+    ).run(now, nextRefreshTokenHash, nextExpiresAt, id);
     if (Number(res.changes) === 0) return null;
     return this.getSessionById(id);
   }
   async revokeSession(id) {
     this.getConn().prepare("UPDATE sessions SET revoked_at = ? WHERE id = ?").run((/* @__PURE__ */ new Date()).toISOString(), id);
   }
-  async revokeUserSessions(userId) {
+  async revokeUserSessions(userId, exceptSessionId) {
+    if (exceptSessionId) {
+      this.getConn().prepare(
+        "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND id <> ? AND revoked_at IS NULL"
+      ).run((/* @__PURE__ */ new Date()).toISOString(), userId, exceptSessionId);
+      return;
+    }
     this.getConn().prepare(
       "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL"
     ).run((/* @__PURE__ */ new Date()).toISOString(), userId);
+  }
+  async listSkippedRecurringKeys(userId) {
+    const rows = this.getConn().prepare(
+      "SELECT occurrence_key FROM skipped_recurring_occurrences WHERE user_id = ?"
+    ).all(userId);
+    return rows.map((r) => String(r.occurrence_key));
+  }
+  async recordSkippedRecurringKey(userId, occurrenceKey) {
+    this.getConn().prepare(
+      `INSERT INTO skipped_recurring_occurrences (user_id, occurrence_key, created_at)
+         VALUES (?, ?, ?)
+         ON CONFLICT(user_id, occurrence_key) DO NOTHING`
+    ).run(userId, occurrenceKey, (/* @__PURE__ */ new Date()).toISOString());
   }
   async consumeRateLimit(key, maxAttempts, windowMs, lockoutMs) {
     return sqliteConsumeRateLimit(
@@ -2705,14 +2827,17 @@ function clearAuthCookies(req, res) {
   });
 }
 async function materializeDueRecurring(storage, userId) {
-  const [settingsRec, existing] = await Promise.all([
+  const [settingsRec, existing, skippedKeys] = await Promise.all([
     storage.getSettings(userId),
-    storage.getAllUserTransactions(userId)
+    storage.getAllUserTransactions(userId),
+    storage.listSkippedRecurringKeys(userId)
   ]);
   const due = generateDueRecurringTransactions(
     userId,
     existing,
-    settingsRec.timezone
+    settingsRec.timezone,
+    /* @__PURE__ */ new Date(),
+    new Set(skippedKeys)
   );
   if (due.length === 0) {
     return { settingsRec, txRecs: existing, generated: [] };
@@ -2973,22 +3098,16 @@ function registerTransactionRoutes(app2) {
       const storage = await getStorage();
       const userId = req.auth.userId;
       const settings = await storage.getSettings(userId);
-      const page = Math.max(1, Number(req.query.page) || 1);
+      const page = Math.max(1, Math.floor(Number(req.query.page) || 1));
       const pageSize = Math.min(
         200,
-        Math.max(1, Number(req.query.pageSize) || 50)
+        Math.max(1, Math.floor(Number(req.query.pageSize) || 50))
       );
       const monthKey = typeof req.query.month === "string" && /^\d{4}-\d{2}$/.test(req.query.month) ? req.query.month : void 0;
       const type = req.query.type === "INCOME" || req.query.type === "EXPENSE" ? req.query.type : "ALL";
-      const category = typeof req.query.category === "string" && [
-        "Food",
-        "Travel",
-        "Bills",
-        "Shopping",
-        "Entertainment",
-        "Allowance",
-        "Other"
-      ].includes(req.query.category) ? req.query.category : "ALL";
+      const category = typeof req.query.category === "string" && TRANSACTION_CATEGORIES.includes(
+        req.query.category
+      ) ? req.query.category : "ALL";
       const recurringOnly = req.query.recurringOnly === "true";
       const search = typeof req.query.search === "string" ? req.query.search : "";
       const sortBy = req.query.sortBy === "category" || req.query.sortBy === "type" || req.query.sortBy === "amount" ? req.query.sortBy : "date";
@@ -3092,12 +3211,20 @@ function registerTransactionRoutes(app2) {
     requireAuth,
     async (req, res) => {
       const storage = await getStorage();
-      const deleted = await storage.deleteTransaction(
-        req.auth.userId,
-        req.params.id
-      );
+      const userId = req.auth.userId;
+      const existing = await storage.getTransactionById(userId, req.params.id);
+      if (!existing) {
+        return res.status(404).json({ error: "Transaction not found." });
+      }
+      const deleted = await storage.deleteTransaction(userId, req.params.id);
       if (!deleted) {
         return res.status(404).json({ error: "Transaction not found." });
+      }
+      if (existing.recurringParentId) {
+        const settings = await storage.getSettings(userId);
+        const parts = getLocalDateParts(existing.date, settings.timezone);
+        const periodKey = existing.recurringFrequency === "weekly" ? `${existing.recurringParentId}:${parts.dateKey}` : `${existing.recurringParentId}:${parts.monthKey}`;
+        await storage.recordSkippedRecurringKey(userId, periodKey);
       }
       return res.json({ ok: true });
     }
@@ -3127,15 +3254,32 @@ function registerTransactionRoutes(app2) {
       }
       const data = parsed.data;
       if (data.currencySymbol && data.convertExisting) {
-        const multiplier = data.conversionRate || 1;
-        const converted = await storage.convertUserCurrency(
+        if (!data.conversionRate || data.conversionRate <= 0) {
+          return res.status(400).json({
+            error: "conversionRate is required when convertExisting is true."
+          });
+        }
+        let updated2 = await storage.convertUserCurrency(
           userId,
           data.currencySymbol,
-          multiplier
+          data.conversionRate
         );
+        const remainingPatch = toStoredSettingsPatch({
+          ...data,
+          currencySymbol: void 0
+        });
+        if (Object.keys(remainingPatch).length > 0) {
+          updated2 = await storage.upsertSettings(userId, remainingPatch);
+        }
+        if (data.timezone || data.voiceLang) {
+          await storage.updateUser(userId, {
+            ...data.timezone ? { timezone: data.timezone } : {},
+            ...data.voiceLang ? { voiceLang: data.voiceLang } : {}
+          });
+        }
         const txs = await storage.getAllUserTransactions(userId);
         return res.json({
-          settings: toPublicSettings(converted),
+          settings: toPublicSettings(updated2),
           transactions: txs.map(toPublicTransaction)
         });
       }
@@ -3161,8 +3305,11 @@ function registerAdminRoutes(app2) {
     requireAdmin,
     async (req, res) => {
       const storage = await getStorage();
-      const limit = Math.min(250, Math.max(1, Number(req.query.limit) || 100));
-      const offset = Math.max(0, Number(req.query.offset) || 0);
+      const limit = Math.min(
+        250,
+        Math.max(1, Math.floor(Number(req.query.limit) || 100))
+      );
+      const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
       const logs = await storage.listAuditLogs(limit, offset);
       return res.json({ logs });
     }
@@ -3449,6 +3596,7 @@ function registerAdminRoutes(app2) {
       if (mobile !== void 0) patch.mobile = mobile;
       if (newPassword) {
         patch.passwordHash = await hashPassword(newPassword);
+        await storage.revokeUserSessions(admin.id, req.auth?.sessionId);
       }
       const updated = await storage.updateUser(admin.id, patch);
       await storage.appendAuditLog({
@@ -4115,7 +4263,13 @@ function registerAuthRecoveryRoutes(app2) {
           tokenHash,
           expiresAt
         });
-        const baseUrl = (process.env.APP_URL?.trim() || `${req.protocol}://${req.get("host") || "localhost:3000"}`).replace(/\/$/, "");
+        const configuredAppUrl = process.env.APP_URL?.trim();
+        if (!configuredAppUrl && isProductionEnv()) {
+          console.warn(
+            `[${req.requestId}] APP_URL is not configured in production; falling back to request host for password reset link.`
+          );
+        }
+        const baseUrl = (configuredAppUrl || `${req.protocol}://${req.get("host") || "localhost:3000"}`).replace(/\/$/, "");
         const resetUrl = `${baseUrl}/?resetToken=${encodeURIComponent(rawToken)}`;
         try {
           await sendPasswordResetEmail({
@@ -4124,7 +4278,10 @@ function registerAuthRecoveryRoutes(app2) {
             resetUrl
           });
         } catch (err) {
-          console.error(`[${req.requestId}] Failed sending reset email:`, err);
+          console.error(
+            `[${req.requestId}] Password reset email delivery failed for userId=${user.id}:`,
+            err instanceof Error ? err.message : String(err)
+          );
         }
       }
       return res.json({ ok: true, message: genericMessage });

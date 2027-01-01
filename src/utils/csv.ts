@@ -226,12 +226,14 @@ export function buildCsvImportPreview(
         ? (row[mapping.type] || "").trim().toUpperCase()
         : "";
     let type: TransactionType = "EXPENSE";
-    if (
-      rawType === "INCOME" ||
-      rawType === "CR" ||
-      rawType === "CREDIT" ||
-      (parsedNum < 0 === false && rawType.includes("IN"))
-    ) {
+    const INCOME_TYPE_TOKENS = new Set([
+      "INCOME",
+      "CR",
+      "CREDIT",
+      "DEPOSIT",
+      "INFLOW",
+    ]);
+    if (INCOME_TYPE_TOKENS.has(rawType) || /\bIN\b/.test(rawType)) {
       type = "INCOME";
     }
 

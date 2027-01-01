@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { roundMoney } from "../../shared/money";
 import { getLocalDateParts } from "../../shared/summary";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 import {
   TRANSACTION_CATEGORIES,
   Transaction,
@@ -46,6 +47,8 @@ export const TransactionEditModal: React.FC<TransactionEditModalProps> = ({
   >("monthly");
   const [error, setError] = useState<string | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(Boolean(transaction), dialogRef);
 
   useEffect(() => {
     if (!transaction) return;
@@ -109,7 +112,10 @@ export const TransactionEditModal: React.FC<TransactionEditModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4"
+      >
         <div className="flex items-center justify-between gap-2">
           <h2
             id="edit-tx-title"

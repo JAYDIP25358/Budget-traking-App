@@ -127,14 +127,17 @@ export async function materializeDueRecurring(
   txRecs: StoredTransactionRecord[];
   generated: StoredTransactionRecord[];
 }> {
-  const [settingsRec, existing] = await Promise.all([
+  const [settingsRec, existing, skippedKeys] = await Promise.all([
     storage.getSettings(userId),
     storage.getAllUserTransactions(userId),
+    storage.listSkippedRecurringKeys(userId),
   ]);
   const due = generateDueRecurringTransactions(
     userId,
     existing,
-    settingsRec.timezone
+    settingsRec.timezone,
+    new Date(),
+    new Set(skippedKeys)
   );
   if (due.length === 0) {
     return { settingsRec, txRecs: existing, generated: [] };

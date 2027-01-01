@@ -178,7 +178,7 @@ export function useAdminConsole({
       monthlyBudgetCap: number;
       currencySymbol: string;
     }
-  ) => {
+  ): Promise<boolean> => {
     setIsSaving(true);
     setNotice(null);
     setErrorMsg(null);
@@ -199,10 +199,12 @@ export function useAdminConsole({
       });
       applyUpdatedClient(updated);
       setNotice(`Saved all updates for ${updated.user.name}.`);
+      return true;
     } catch (err: unknown) {
       setErrorMsg(
         err instanceof Error ? err.message : "Failed to save client changes."
       );
+      return false;
     } finally {
       setIsSaving(false);
     }

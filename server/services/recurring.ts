@@ -48,13 +48,14 @@ export function generateDueRecurringTransactions(
   userId: string,
   existingTransactions: StoredTransactionRecord[],
   timezone = "Asia/Kolkata",
-  now: Date = new Date()
+  now: Date = new Date(),
+  skippedKeys: Set<string> = new Set()
 ): Array<Omit<StoredTransactionRecord, "userId" | "createdAt" | "updatedAt">> {
   const tz = normalizeTimezone(timezone);
   const today = getLocalDateParts(now, tz);
 
   const existingIds = new Set(existingTransactions.map((t) => t.id));
-  const existingPeriodKeys = new Set<string>();
+  const existingPeriodKeys = new Set<string>(skippedKeys);
 
   for (const tx of existingTransactions) {
     if (tx.recurringParentId) {

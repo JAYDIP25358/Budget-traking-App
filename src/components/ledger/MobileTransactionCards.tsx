@@ -1,19 +1,27 @@
 import React from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { formatMoneyNumber } from "../../../shared/money";
-import { Transaction } from "../../types/budget";
+import {
+  TRANSACTION_CATEGORIES,
+  Transaction,
+  TransactionCategory,
+} from "../../types/budget";
 
 interface MobileTransactionCardsProps {
   items: Transaction[];
   currencySymbol: string;
+  timezone: string;
   onEditTransaction: (tx: Transaction) => void;
+  onQuickRecategorize?: (id: string, category: TransactionCategory) => void;
   onDeleteTransaction: (id: string) => void;
 }
 
 export const MobileTransactionCards: React.FC<MobileTransactionCardsProps> = ({
   items,
   currencySymbol,
+  timezone,
   onEditTransaction,
+  onQuickRecategorize,
   onDeleteTransaction,
 }) => (
   <div className="md:hidden space-y-2.5">
@@ -22,6 +30,7 @@ export const MobileTransactionCards: React.FC<MobileTransactionCardsProps> = ({
         month: "short",
         day: "numeric",
         year: "numeric",
+        timeZone: timezone,
       });
       const isIncome = tx.type === "INCOME";
 
@@ -34,11 +43,32 @@ export const MobileTransactionCards: React.FC<MobileTransactionCardsProps> = ({
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
               {tx.title}
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              {tx.category} · {formattedDate}
-              {tx.isRecurring
-                ? ` · Recurring (${tx.recurringFrequency || "monthly"})`
-                : ""}
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-1">
+              {onQuickRecategorize ? (
+                <select
+                  aria-label={`Category for ${tx.title}`}
+                  value={tx.category}
+                  onChange={(e) =>
+                    onQuickRecategorize(
+                      tx.id,
+                      e.target.value as TransactionCategory
+                    )
+                  }
+                  className="px-1.5 py-0.5 text-[11px] rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40 cursor-pointer"
+                >
+                  {TRANSACTION_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <span>{tx.category}</span>
+              )}
+              <span>· {formattedDate}</span>
+              {tx.isRecurring && (
+                <span>· Recurring ({tx.recurringFrequency || "monthly"})</span>
+              )}
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0">

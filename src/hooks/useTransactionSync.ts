@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ApiError } from "../services/apiClient";
 import {
   clearTransactionsApi,
   createTransactionsBatchApi,
@@ -7,6 +8,17 @@ import {
   updateTransactionApi,
 } from "../services/authService";
 import { BudgetSettings, Transaction } from "../types/budget";
+
+function isPermanentClientError(err: unknown): boolean {
+  if (!(err instanceof ApiError)) return false;
+  return (
+    err.status >= 400 &&
+    err.status < 500 &&
+    err.status !== 401 &&
+    err.status !== 408 &&
+    err.status !== 429
+  );
+}
 
 export type SyncStatus = "saved" | "saving" | "failed";
 
@@ -128,29 +140,48 @@ export function useTransactionSync(
     setSyncStatus("saving");
     setSyncError(null);
 
+    let firstPermanentError: string | null = null;
     try {
       while (queueRef.current.length > 0) {
         const task = queueRef.current[0];
         const token = tokenRef.current;
 
-        if (task.kind === "createBatch") {
-          await createTransactionsBatchApi(token, task.items);
-        } else if (task.kind === "updateTx") {
-          await updateTransactionApi(token, task.txId, task.patch);
-        } else if (task.kind === "deleteTx") {
-          await deleteTransactionApi(token, task.txId);
-        } else if (task.kind === "clearAll") {
-          await clearTransactionsApi(token);
-        } else if (task.kind === "patchSettings") {
-          const result = await patchSettingsApi(token, task.patch);
-          onSettingsSyncRef.current?.(result.settings, result.transactions);
+        try {
+          if (task.kind === "createBatch") {
+            await createTransactionsBatchApi(token, task.items);
+          } else if (task.kind === "updateTx") {
+            await updateTransactionApi(token, task.txId, task.patch);
+          } else if (task.kind === "deleteTx") {
+            await deleteTransactionApi(token, task.txId);
+          } else if (task.kind === "clearAll") {
+            await clearTransactionsApi(token);
+          } else if (task.kind === "patchSettings") {
+            const result = await patchSettingsApi(token, task.patch);
+            onSettingsSyncRef.current?.(result.settings, result.transactions);
+          }
+          queueRef.current.shift();
+          updatePending();
+        } catch (err: unknown) {
+          if (isPermanentClientError(err)) {
+            const msg =
+              err instanceof Error
+                ? err.message
+                : "A queued change was rejected by the server.";
+            firstPermanentError = firstPermanentError || msg;
+            queueRef.current.shift();
+            updatePending();
+            continue;
+          }
+          throw err;
         }
-
-        queueRef.current.shift();
-        updatePending();
       }
-      setSyncStatus("saved");
-      setSyncError(null);
+      if (firstPermanentError) {
+        setSyncStatus("failed");
+        setSyncError(firstPermanentError);
+      } else {
+        setSyncStatus("saved");
+        setSyncError(null);
+      }
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Failed to save changes.";
@@ -192,11 +223,19 @@ export function useTransactionSync(
     [flushQueue, updatePending]
   );
 
+  const dismissSyncError = useCallback(() => {
+    setSyncError(null);
+    if (queueRef.current.length === 0) {
+      setSyncStatus("saved");
+    }
+  }, []);
+
   return {
     syncStatus,
     syncError,
     pendingCount,
     enqueue,
     retrySync: flushQueue,
+    dismissSyncError,
   };
 }

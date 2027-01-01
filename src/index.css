@@ -11,6 +11,8 @@
     0 14px 28px rgba(0, 0, 0, 0.2), 0 10px 10px rgba(0, 0, 0, 0.14);
   --pl-login-shadow-up:
     0 -14px 28px rgba(0, 0, 0, 0.2), 0 -10px 10px rgba(0, 0, 0, 0.14);
+  --pl-card-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
   --pl-tooltip-bg: #ffffff;
   --pl-tooltip-border: rgba(148, 163, 184, 0.3);
   --pl-tooltip-text: #0f172a;
@@ -21,6 +23,8 @@
     0 14px 28px rgba(0, 0, 0, 0.55), 0 10px 10px rgba(0, 0, 0, 0.4);
   --pl-login-shadow-up:
     0 -14px 28px rgba(0, 0, 0, 0.55), 0 -10px 10px rgba(0, 0, 0, 0.4);
+  --pl-card-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.24);
   --pl-tooltip-bg: #0f172a;
   --pl-tooltip-border: rgba(51, 65, 85, 0.9);
   --pl-tooltip-text: #f1f5f9;
@@ -38,6 +42,10 @@
 
 .shadow-login-up {
   box-shadow: var(--pl-login-shadow-up);
+}
+
+.shadow-card {
+  box-shadow: var(--pl-card-shadow);
 }
 
 .tabular-nums {

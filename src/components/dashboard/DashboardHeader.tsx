@@ -51,7 +51,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   onToggleTheme,
   onLogout,
 }) => (
-  <header className="px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-login flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2 sticky top-0 z-30">
+  <header className="px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-card flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2 sticky top-0 z-30">
     <span className="order-1 lg:hidden text-base font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0">
       PulseLedger
     </span>
@@ -139,7 +139,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         onChange={(e) => onChangeVoiceLang(e.target.value as VoiceLanguage)}
         aria-label="Voice language"
         title="Voice recognition & readout language"
-        className="hidden sm:block px-2 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+        className="px-2 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
       >
         {SUPPORTED_VOICE_LANGS.map((lang) => (
           <option key={lang} value={lang}>

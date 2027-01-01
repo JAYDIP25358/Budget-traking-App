@@ -154,6 +154,86 @@ export function pgFilterAndPageTransactions(
   };
 }
 
+export async function pgListTransactionsSql(
+  pool: Pool,
+  userId: string,
+  options: TransactionQueryOptions = {}
+): Promise<{
+  items: StoredTransactionRecord[];
+  total: number;
+  page: number;
+  pageSize: number;
+}> {
+  const tz = normalizeTimezone(options.timezone);
+  const conditions: string[] = ["user_id = $1"];
+  const params: unknown[] = [userId];
+
+  if (options.monthKey) {
+    params.push(tz, options.monthKey);
+    conditions.push(
+      `to_char(date AT TIME ZONE $${params.length - 1}, 'YYYY-MM') = $${params.length}`
+    );
+  }
+  if (options.type && options.type !== "ALL") {
+    params.push(options.type);
+    conditions.push(`type = $${params.length}`);
+  }
+  if (options.category && options.category !== "ALL") {
+    params.push(options.category);
+    conditions.push(`category = $${params.length}`);
+  }
+  if (options.recurringOnly) {
+    conditions.push("is_recurring = TRUE");
+  }
+  const q = (options.search || "").trim().toLowerCase();
+  if (q) {
+    const escaped = q.replace(/[\\%_]/g, "\\$&");
+    params.push(`%${escaped}%`);
+    conditions.push(
+      `(LOWER(title) LIKE $${params.length} ESCAPE '\\' OR LOWER(category) LIKE $${params.length} ESCAPE '\\')`
+    );
+  }
+
+  const whereSql = conditions.join(" AND ");
+  const sortColMap: Record<string, string> = {
+    date: "date",
+    category: "category",
+    type: "type",
+    amount: "amount_minor",
+  };
+  const orderCol = sortColMap[options.sortBy || "date"] || "date";
+  const orderDir = options.sortDir === "asc" ? "ASC" : "DESC";
+
+  const pageSize = Math.min(
+    200,
+    Math.max(1, Math.floor(options.pageSize || 50))
+  );
+  const page = Math.max(1, Math.floor(options.page || 1));
+  const offset = (page - 1) * pageSize;
+
+  const countRes = await pool.query(
+    `SELECT COUNT(*)::int AS total FROM transactions WHERE ${whereSql}`,
+    params
+  );
+  const total = Number(countRes.rows[0]?.total || 0);
+
+  const listParams = [...params, pageSize, offset];
+  const dataRes = await pool.query(
+    `SELECT * FROM transactions
+     WHERE ${whereSql}
+     ORDER BY ${orderCol} ${orderDir}, id ASC
+     LIMIT $${listParams.length - 1} OFFSET $${listParams.length}`,
+    listParams
+  );
+
+  return {
+    items: dataRes.rows.map(mapPgTransaction),
+    total,
+    page,
+    pageSize,
+  };
+}
+
 export async function pgGetAllUserTransactions(
   pool: Pool,
   userId: string

@@ -54,24 +54,50 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
     hasPendingSync,
   });
 
+  const hasActiveFilters =
+    Boolean(ledger.search.trim()) ||
+    ledger.typeFilter !== "ALL" ||
+    ledger.categoryFilter !== "ALL" ||
+    ledger.recurringOnly;
+
   const handleExportCsv = () => {
-    const rowsToExport =
+    const baseRows =
       ledger.monthScope === "selected"
         ? filterTransactionsByMonth(transactions, selectedMonthKey, timezone)
         : transactions;
+    const q = ledger.search.trim().toLowerCase();
+    const rowsToExport = baseRows.filter((tx) => {
+      if (ledger.typeFilter !== "ALL" && tx.type !== ledger.typeFilter)
+        return false;
+      if (
+        ledger.categoryFilter !== "ALL" &&
+        tx.category !== ledger.categoryFilter
+      )
+        return false;
+      if (ledger.recurringOnly && !tx.isRecurring) return false;
+      if (
+        q &&
+        !tx.title.toLowerCase().includes(q) &&
+        !tx.category.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
     const csvContent = exportTransactionsCsv(rowsToExport, timezone);
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
+    const suffix = hasActiveFilters ? "-filtered" : "";
     a.download =
       ledger.monthScope === "selected"
-        ? `pulseledger-${selectedMonthKey}.csv`
-        : "pulseledger-all.csv";
+        ? `pulseledger-${selectedMonthKey}${suffix}.csv`
+        : `pulseledger-all${suffix}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
@@ -103,7 +129,7 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Export CSV</span>
+              <span>{hasActiveFilters ? "Export Filtered" : "Export CSV"}</span>
             </button>
           )}
 
@@ -179,12 +205,15 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
           <MobileTransactionCards
             items={ledger.visibleItems}
             currencySymbol={currencySymbol}
+            timezone={timezone}
             onEditTransaction={onEditTransaction}
+            onQuickRecategorize={onQuickRecategorize}
             onDeleteTransaction={onDeleteTransaction}
           />
           <DesktopTransactionRows
             items={ledger.visibleItems}
             currencySymbol={currencySymbol}
+            timezone={timezone}
             onSortToggle={ledger.handleSortToggle}
             onEditTransaction={onEditTransaction}
             onQuickRecategorize={onQuickRecategorize}
