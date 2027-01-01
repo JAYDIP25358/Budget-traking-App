@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ShieldCheck, Users } from "lucide-react";
 import { useAdminConsole } from "../hooks/useAdminConsole";
+import { setKeepSessionOnReload } from "../utils/sessionGuard";
 import { UserProfile } from "../types/budget";
 import { AdminAuditLogs } from "./admin/AdminAuditLogs";
 import { AdminClientDetail } from "./admin/AdminClientDetail";
@@ -34,6 +35,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     authToken,
     onUpdateAdminUser,
   });
+
+  // Preserve admin session across accidental reload ONLY while saving or editing forms are open
+  const hasActiveWorkOrUnsaved =
+    consoleState.isSaving || showAdminProfile || showCreateClient;
+
+  useEffect(() => {
+    setKeepSessionOnReload(hasActiveWorkOrUnsaved);
+  }, [hasActiveWorkOrUnsaved]);
+
+  useEffect(() => {
+    if (!hasActiveWorkOrUnsaved) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      setKeepSessionOnReload(true);
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasActiveWorkOrUnsaved]);
 
   return (
     <div className="min-h-dvh w-full bg-[#f6f5f7] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">

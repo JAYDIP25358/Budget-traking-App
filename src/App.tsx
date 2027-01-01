@@ -8,6 +8,11 @@ import {
   restoreSessionApi,
   setOnUnauthorizedHandler,
 } from "./services/authService";
+import {
+  hasOfflinePendingQueue,
+  setKeepSessionOnReload,
+  shouldKeepSessionOnReload,
+} from "./utils/sessionGuard";
 import { getSavedTheme, saveTheme } from "./utils/storage";
 
 const AdminDashboard = lazy(() =>
@@ -35,9 +40,12 @@ export default function App() {
   }, [theme]);
 
   const handleLogout = useCallback(() => {
+    setKeepSessionOnReload(false);
     setSession((prev) => {
       if (prev) {
         void logoutApi(prev.token);
+      } else {
+        void logoutApi();
       }
       return null;
     });
@@ -45,6 +53,7 @@ export default function App() {
 
   useEffect(() => {
     setOnUnauthorizedHandler(() => {
+      setKeepSessionOnReload(false);
       setSession(null);
     });
     return () => setOnUnauthorizedHandler(null);
@@ -52,6 +61,16 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    const preserveSession =
+      shouldKeepSessionOnReload() || hasOfflinePendingQueue();
+
+    if (!preserveSession) {
+      // No active AI work or unsaved changes: require fresh login on reload/restart
+      void logoutApi();
+      setIsRestoringSession(false);
+      return;
+    }
+
     restoreSessionApi()
       .then((restored) => {
         if (active && restored?.user) {
@@ -75,6 +94,7 @@ export default function App() {
 
   const handleAuthenticated = (authSession: AuthenticatedSessionPayload) => {
     if (!authSession?.user) return;
+    setKeepSessionOnReload(false);
     setSession(authSession);
   };
 

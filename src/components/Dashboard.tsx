@@ -20,6 +20,7 @@ import { useSettings } from "../hooks/useSettings";
 import { useTransactionSync } from "../hooks/useTransactionSync";
 import { useTransactions } from "../hooks/useTransactions";
 import { getCurrentMonthKey } from "../../shared/summary";
+import { setKeepSessionOnReload } from "../utils/sessionGuard";
 import { BudgetSettings, Transaction, UserProfile } from "../types/budget";
 import { AIAdvisorPanel } from "./AIAdvisorPanel";
 import { OfflineBanner } from "./PWAInstallBanner";
@@ -126,6 +127,34 @@ export const Dashboard: React.FC<DashboardProps> = ({
     loggedIncome: metrics.currentSummary.loggedIncome,
     enqueue,
   });
+
+  // Preserve login session across accidental reload ONLY while AI is active or changes are unsaved
+  const hasActiveWorkOrUnsaved =
+    cmdHook.isProcessingCommand ||
+    isLoadingInsights ||
+    syncStatus === "saving" ||
+    syncStatus === "failed" ||
+    pendingCount > 0 ||
+    Boolean(cmdHook.pendingDrafts) ||
+    settingsHook.isEditingIncome ||
+    settingsHook.isEditingCap ||
+    Boolean(txHook.editingTransaction) ||
+    isCsvImportOpen;
+
+  useEffect(() => {
+    setKeepSessionOnReload(hasActiveWorkOrUnsaved);
+  }, [hasActiveWorkOrUnsaved]);
+
+  useEffect(() => {
+    if (!hasActiveWorkOrUnsaved) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      setKeepSessionOnReload(true);
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasActiveWorkOrUnsaved]);
 
   return (
     <div className="min-h-dvh lg:h-dvh lg:overflow-hidden w-full bg-[#f6f5f7] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex">

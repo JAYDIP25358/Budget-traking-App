@@ -68,8 +68,16 @@ test("smoke: register, log entry by text, edit, delete with undo, export CSV, an
 
   await expect(ledgerTable.getByText("Team Lunch")).toBeVisible();
 
-  // Reloading keeps the session active and preserves the persisted entry
+  // Reloading when idle/saved logs the user out and requires fresh sign-in
   await page.reload();
+  await expect(page.locator("#signIn")).toBeVisible();
+
+  const signInContainer = page.locator(".auth-sign-in-container");
+  await signInContainer.getByLabel("Email").fill(uniqueEmail);
+  await signInContainer.getByLabel("Password").fill("SmokeTest123!");
+  await signInContainer.getByRole("button", { name: "Sign In" }).click();
+
+  await page.waitForURL(/\/overview$/);
   await expect(ledgerTable.getByText("Team Lunch")).toBeVisible();
 
   // Export CSV and verify a .csv download is triggered
