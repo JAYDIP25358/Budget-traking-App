@@ -1,0 +1,10 @@
+dist
+node_modules
+coverage
+dev-dist
+.data
+test-results
+playwright-report
+.aistudio
+public/assets/aistudio
+package-lock.json

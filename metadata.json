@@ -1,0 +1,6 @@
+{
+  "name": "PulseLedger AI",
+  "description": "Hands-free AI-powered budget tracker with one-click voice logging, multi-item splitting, and recurring expense intelligence.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
