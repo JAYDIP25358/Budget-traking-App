@@ -2536,8 +2536,20 @@ function createSqliteAdapter() {
   }
   return new SqliteAdapter(dbPath);
 }
+function resolvePostgresUrl() {
+  const direct = (process.env.POSTGRES_URL || process.env.DATABASE_URL || "").trim();
+  if (direct) return direct;
+  for (const suffix of ["_POSTGRES_URL", "_DATABASE_URL"]) {
+    for (const [key, val] of Object.entries(process.env)) {
+      if (key.endsWith(suffix) && !key.endsWith("_NO_SSL") && typeof val === "string" && val.trim()) {
+        return val.trim();
+      }
+    }
+  }
+  return "";
+}
 function createStorageAdapter() {
-  const pgUrl = (process.env.POSTGRES_URL || process.env.DATABASE_URL || "").trim();
+  const pgUrl = resolvePostgresUrl();
   if (pgUrl) {
     return new PostgresAdapter(pgUrl);
   }

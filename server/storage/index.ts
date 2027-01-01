@@ -40,12 +40,33 @@ export function createSqliteAdapter(): SqliteAdapter {
   return new SqliteAdapter(dbPath);
 }
 
-export function createStorageAdapter(): StorageAdapter {
-  const pgUrl = (
+function resolvePostgresUrl(): string {
+  const direct = (
     process.env.POSTGRES_URL ||
     process.env.DATABASE_URL ||
     ""
   ).trim();
+  if (direct) return direct;
+
+  // Support custom-prefixed Vercel Marketplace Postgres integrations
+  // (e.g. MY_APP_POSTGRES_URL or MY_APP_DATABASE_URL).
+  for (const suffix of ["_POSTGRES_URL", "_DATABASE_URL"] as const) {
+    for (const [key, val] of Object.entries(process.env)) {
+      if (
+        key.endsWith(suffix) &&
+        !key.endsWith("_NO_SSL") &&
+        typeof val === "string" &&
+        val.trim()
+      ) {
+        return val.trim();
+      }
+    }
+  }
+  return "";
+}
+
+export function createStorageAdapter(): StorageAdapter {
+  const pgUrl = resolvePostgresUrl();
 
   if (pgUrl) {
     return new PostgresAdapter(pgUrl);
