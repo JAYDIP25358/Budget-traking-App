@@ -80,8 +80,12 @@ export function registerAiRoutes(app: Express): void {
 
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 25000);
-      const onClose = () => controller.abort();
-      req.on("close", onClose);
+      const onClose = () => {
+        if (!res.writableEnded) {
+          controller.abort();
+        }
+      };
+      res.on("close", onClose);
 
       try {
         const result = await generateVoiceCommandFromGemini({
@@ -113,7 +117,7 @@ export function registerAiRoutes(app: Express): void {
         return res.status(502).json({ error: "AI service unavailable." });
       } finally {
         clearTimeout(timeout);
-        req.off("close", onClose);
+        res.off("close", onClose);
       }
     }
   );
@@ -207,8 +211,12 @@ export function registerAiRoutes(app: Express): void {
 
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 25000);
-      const onClose = () => controller.abort();
-      req.on("close", onClose);
+      const onClose = () => {
+        if (!res.writableEnded) {
+          controller.abort();
+        }
+      };
+      res.on("close", onClose);
 
       try {
         const result = await generateInsightsFromGemini({
@@ -247,7 +255,7 @@ export function registerAiRoutes(app: Express): void {
         return res.status(502).json({ error: "AI service unavailable." });
       } finally {
         clearTimeout(timeout);
-        req.off("close", onClose);
+        res.off("close", onClose);
       }
     }
   );

@@ -197,7 +197,11 @@ export async function processVoiceCommand(
           : "Processed your request.",
       usedFallback: Boolean(data.usedFallback),
     };
-  } catch {
+  } catch (err) {
+    console.warn(
+      "[PulseLedger AI] Voice command falling back to offline mode:",
+      err instanceof Error ? err.message : String(err)
+    );
     return parseVoiceCommandOffline(
       transcript,
       transactions,
@@ -294,7 +298,11 @@ export async function fetchAIInsights(
       generatedAt: data.generatedAt || new Date().toISOString(),
       cached: Boolean(data.cached),
     };
-  } catch {
+  } catch (err) {
+    console.warn(
+      "[PulseLedger AI] Insights falling back to offline mode:",
+      err instanceof Error ? err.message : String(err)
+    );
     return generateOfflineInsights(
       transactions,
       monthlyBudgetCap,
