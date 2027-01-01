@@ -128,7 +128,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   });
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden w-full bg-[#f6f5f7] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex">
+    <div className="min-h-dvh lg:h-dvh lg:overflow-hidden w-full bg-[#f6f5f7] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex">
       <DashboardSidebar
         user={user}
         navItems={DASHBOARD_NAV_ITEMS}
@@ -140,7 +140,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div
         ref={scrollContainerRef}
         data-testid="dashboard-scroll-pane"
-        className="flex-1 flex flex-col min-w-0 lg:h-full lg:overflow-y-auto pb-20 lg:pb-8"
+        className="flex-1 flex flex-col min-w-0 lg:h-full lg:overflow-y-auto pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-8"
       >
         <OfflineBanner pendingSyncCount={pendingCount} />
 

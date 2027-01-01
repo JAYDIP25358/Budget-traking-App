@@ -46,8 +46,8 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
   onBack,
 }) => (
   <div className="w-full max-w-[460px] bg-white dark:bg-slate-900 rounded-[10px] shadow-login border border-slate-200/80 dark:border-slate-800 overflow-hidden">
-    <div className="bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] px-7 py-5 text-white">
-      <div className="flex items-center justify-between gap-2">
+    <div className="bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] px-5 sm:px-7 py-5 text-white">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <ShieldCheck className="w-5 h-5" />
           <h1 className="text-xl font-bold">Reset Password</h1>
@@ -55,7 +55,7 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-white/90 hover:text-white cursor-pointer"
+          className="inline-flex items-center gap-1 py-1.5 sm:py-0 text-xs font-semibold text-white/90 hover:text-white whitespace-nowrap cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Sign In
@@ -73,6 +73,10 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
         <input
           type="email"
           placeholder="Registered Gmail (name@gmail.com)"
+          autoComplete="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           pattern={GMAIL_HTML_PATTERN}
           title={GMAIL_INPUT_TITLE}
           value={email}
@@ -126,6 +130,10 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
         <input
           type="text"
           placeholder="Reset Token from Email Link"
+          autoComplete="one-time-code"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={resetToken}
           onChange={(e) => onResetTokenChange(e.target.value)}
           required

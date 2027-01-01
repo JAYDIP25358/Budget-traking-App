@@ -43,11 +43,11 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
         onChange={(e) => onSearchChange(e.target.value)}
         aria-label="Search transactions"
         placeholder="Search transactions..."
-        className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+        className="w-full pl-9 pr-3 py-2 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
       />
     </div>
 
-    <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg shrink-0">
+    <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg shrink-0 max-w-full overflow-x-auto sm:overflow-visible">
       <button
         type="button"
         onClick={() => onMonthScopeChange("selected")}
@@ -74,7 +74,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
       </button>
     </div>
 
-    <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg shrink-0">
+    <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg shrink-0 max-w-full overflow-x-auto sm:overflow-visible">
       {(["ALL", "EXPENSE", "INCOME"] as const).map((t) => (
         <button
           key={t}
@@ -98,7 +98,7 @@ export const LedgerToolbar: React.FC<LedgerToolbarProps> = ({
         onCategoryFilterChange(e.target.value as "ALL" | TransactionCategory)
       }
       aria-label="Filter by category"
-      className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40 cursor-pointer"
+      className="px-3 py-2 text-base sm:text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40 cursor-pointer"
     >
       <option value="ALL">All Categories</option>
       {TRANSACTION_CATEGORIES.map((cat) => (

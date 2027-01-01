@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Download, WifiOff, X } from "lucide-react";
+import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -48,6 +49,8 @@ export const PWAInstallButton: React.FC = () => {
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
   const [showIOSGuide, setShowIOSGuide] = useState(false);
+  const iosDialogRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(showIOSGuide, iosDialogRef);
 
   useEffect(() => {
     const standalone =
@@ -134,7 +137,10 @@ export const PWAInstallButton: React.FC = () => {
             if (e.target === e.currentTarget) setShowIOSGuide(false);
           }}
         >
-          <div className="w-full max-w-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-3">
+          <div
+            ref={iosDialogRef}
+            className="w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-3"
+          >
             <div className="flex items-center justify-between gap-2">
               <h2
                 id="ios-install-title"
@@ -146,7 +152,7 @@ export const PWAInstallButton: React.FC = () => {
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
                 aria-label="Close installation instructions"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
+                className="p-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

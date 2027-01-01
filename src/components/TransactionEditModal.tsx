@@ -114,7 +114,7 @@ export const TransactionEditModal: React.FC<TransactionEditModalProps> = ({
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4"
+        className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4"
       >
         <div className="flex items-center justify-between gap-2">
           <h2
@@ -127,7 +127,7 @@ export const TransactionEditModal: React.FC<TransactionEditModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close edit transaction dialog"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
+            className="p-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -149,7 +149,7 @@ export const TransactionEditModal: React.FC<TransactionEditModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               aria-invalid={Boolean(error && !title.trim())}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+              className="w-full px-3 py-2 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
             />
           </div>
 
@@ -164,11 +164,12 @@ export const TransactionEditModal: React.FC<TransactionEditModalProps> = ({
               <input
                 id="edit-tx-amount"
                 type="number"
+                inputMode="decimal"
                 min="0.01"
                 step="any"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+                className="w-full px-3 py-2 text-base sm:text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
               />
             </div>
 
@@ -184,7 +185,7 @@ export const TransactionEditModal: React.FC<TransactionEditModalProps> = ({
                 type="date"
                 value={dateKey}
                 onChange={(e) => setDateKey(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+                className="w-full px-3 py-2 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
               />
             </div>
           </div>
@@ -201,7 +202,7 @@ export const TransactionEditModal: React.FC<TransactionEditModalProps> = ({
                 id="edit-tx-type"
                 value={type}
                 onChange={(e) => setType(e.target.value as TransactionType)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+                className="w-full px-3 py-2 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
               >
                 <option value="EXPENSE">Expense</option>
                 <option value="INCOME">Income</option>
@@ -221,7 +222,7 @@ export const TransactionEditModal: React.FC<TransactionEditModalProps> = ({
                 onChange={(e) =>
                   setCategory(e.target.value as TransactionCategory)
                 }
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+                className="w-full px-3 py-2 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
               >
                 {TRANSACTION_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -250,7 +251,7 @@ export const TransactionEditModal: React.FC<TransactionEditModalProps> = ({
                 onChange={(e) =>
                   setRecurringFrequency(e.target.value as "monthly" | "weekly")
                 }
-                className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+                className="px-2.5 py-1.5 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
               >
                 <option value="monthly">Monthly</option>
                 <option value="weekly">Weekly</option>

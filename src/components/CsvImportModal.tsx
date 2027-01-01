@@ -136,7 +136,7 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
           </button>
         </div>
 
-        <label className="flex flex-col items-center justify-center gap-2 p-5 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 hover:border-[#ff4b2b]/60 transition-colors cursor-pointer">
+        <label className="flex flex-col items-center justify-center gap-2 p-3 sm:p-5 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 hover:border-[#ff4b2b]/60 transition-colors cursor-pointer">
           <Upload className="w-5 h-5 text-[#ff4b2b]" aria-hidden="true" />
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
             {fileName
@@ -232,7 +232,7 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
                     <tr className="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                       <th className="py-2 px-3">Title</th>
                       <th className="py-2 px-3">Category</th>
-                      <th className="py-2 px-3">Type</th>
+                      <th className="hidden sm:table-cell py-2 px-3">Type</th>
                       <th className="py-2 px-3 text-right">Amount</th>
                     </tr>
                   </thead>
@@ -240,12 +240,15 @@ export const CsvImportModal: React.FC<CsvImportModalProps> = ({
                     {preview.items.slice(0, 5).map((item) => (
                       <tr key={item.id}>
                         <td className="py-2 px-3 font-medium text-slate-900 dark:text-slate-100 truncate max-w-[180px]">
-                          {item.title}
+                          <div>{item.title}</div>
+                          <div className="sm:hidden text-[10px] font-normal text-slate-500 dark:text-slate-400">
+                            {item.type}
+                          </div>
                         </td>
                         <td className="py-2 px-3 text-slate-600 dark:text-slate-300">
                           {item.category}
                         </td>
-                        <td className="py-2 px-3 text-slate-600 dark:text-slate-300">
+                        <td className="hidden sm:table-cell py-2 px-3 text-slate-600 dark:text-slate-300">
                           {item.type}
                         </td>
                         <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold">

@@ -60,13 +60,16 @@ export const SignInForm: React.FC<SignInFormProps> = ({
             : "text-xs text-slate-500 dark:text-slate-400 mt-1.5 mb-3"
         }
       >
-        Use your registered @gmail.com email and password
+        Sign in with your @gmail.com account
       </span>
       <input
         type="email"
         aria-label="Email"
         placeholder="name@gmail.com"
         autoComplete="email"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         pattern={GMAIL_HTML_PATTERN}
         title={GMAIL_INPUT_TITLE}
         value={email}
@@ -89,7 +92,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         className={
           isDesktop
             ? "bg-[#eee] dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 border-none py-3 px-4 my-1.5 w-full text-sm rounded focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
-            : "w-full bg-[#eee] dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 px-4 py-3 my-1.5 text-sm rounded focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+            : "w-full bg-[#eee] dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 px-4 py-3 my-1.5 text-base sm:text-sm rounded focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
         }
       />
       <input
@@ -105,7 +108,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         className={
           isDesktop
             ? "bg-[#eee] dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 border-none py-3 px-4 my-1.5 w-full text-sm rounded focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
-            : "w-full bg-[#eee] dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 px-4 py-3 my-1.5 text-sm rounded focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+            : "w-full bg-[#eee] dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 px-4 py-3 my-1.5 text-base sm:text-sm rounded focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
         }
       />
       {error && (
@@ -138,7 +141,7 @@ export const SignInForm: React.FC<SignInFormProps> = ({
         className={
           isDesktop
             ? "text-[13px] text-slate-700 dark:text-slate-300 hover:text-[#ff4b2b] my-3 cursor-pointer"
-            : "text-xs text-slate-600 dark:text-slate-400 hover:text-[#ff4b2b] my-3 cursor-pointer"
+            : "text-xs text-slate-600 dark:text-slate-400 hover:text-[#ff4b2b] my-1.5 py-2.5 px-2 min-h-[44px] sm:min-h-0 sm:py-0 sm:my-3 cursor-pointer"
         }
       >
         Forgot your password?

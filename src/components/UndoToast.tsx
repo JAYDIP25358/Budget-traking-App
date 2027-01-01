@@ -18,7 +18,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-16 lg:bottom-5 right-4 z-50 max-w-sm bg-slate-900 dark:bg-slate-800 text-white border border-slate-700 rounded-xl shadow-login px-4 py-3 flex items-center gap-3"
+      className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-5 left-3 right-3 sm:left-auto sm:right-4 z-50 sm:max-w-sm bg-slate-900 dark:bg-slate-800 text-white border border-slate-700 rounded-xl shadow-login px-4 py-3 flex items-center gap-3"
     >
       <span className="text-xs font-medium leading-snug flex-1">{message}</span>
       <button
@@ -33,7 +33,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="p-1 rounded-md text-slate-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
+        className="p-1 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
       >
         <X className="w-3.5 h-3.5" />
       </button>

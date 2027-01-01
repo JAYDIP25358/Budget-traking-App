@@ -59,7 +59,7 @@ export const KpiMetricsGrid: React.FC<KpiMetricsGridProps> = ({
       className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
     >
       {/* Card 1: Total Income (Editable) */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-login p-5 flex flex-col justify-between">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-card lg:shadow-login p-5 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Total Income
@@ -96,7 +96,7 @@ export const KpiMetricsGrid: React.FC<KpiMetricsGridProps> = ({
                 }}
                 aria-label="Total monthly income"
                 aria-invalid={Boolean(incomeError)}
-                className="w-full px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+                className="w-full px-2.5 py-1.5 text-base sm:text-sm font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
               />
               <button
                 type="submit"
@@ -144,7 +144,7 @@ export const KpiMetricsGrid: React.FC<KpiMetricsGridProps> = ({
       </div>
 
       {/* Card 2: Total Spending */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-login p-5 flex flex-col justify-between">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-card lg:shadow-login p-5 flex flex-col justify-between">
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
           Total Spending
         </p>
@@ -160,7 +160,7 @@ export const KpiMetricsGrid: React.FC<KpiMetricsGridProps> = ({
       </div>
 
       {/* Card 3: Remaining Monthly Budget Cap (Editable) */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-login p-5 flex flex-col justify-between">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-card lg:shadow-login p-5 flex flex-col justify-between">
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Remaining Budget Cap{" "}
@@ -196,7 +196,7 @@ export const KpiMetricsGrid: React.FC<KpiMetricsGridProps> = ({
                 }}
                 aria-label="Monthly budget cap"
                 aria-invalid={Boolean(capError)}
-                className="w-full px-2.5 py-1.5 text-sm font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+                className="w-full px-2.5 py-1.5 text-base sm:text-sm font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
               />
               <button
                 type="submit"
@@ -250,7 +250,7 @@ export const KpiMetricsGrid: React.FC<KpiMetricsGridProps> = ({
       </div>
 
       {/* Card 4: Net Monthly Balance */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-login p-5 flex flex-col justify-between">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-card lg:shadow-login p-5 flex flex-col justify-between">
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
           Net Monthly Balance{" "}
           <span className="font-normal text-slate-400 dark:text-slate-500">

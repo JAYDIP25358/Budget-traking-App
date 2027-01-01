@@ -62,7 +62,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
   onSpeak,
   onStopSpeaking,
 }) => (
-  <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-login p-5 sm:p-6">
+  <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-card lg:shadow-login p-5 sm:p-6">
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
         <h2 className="text-lg font-bold text-slate-900 dark:text-white text-balance">
@@ -97,7 +97,7 @@ export const CommandBar: React.FC<CommandBarProps> = ({
             value={textCommand}
             onChange={(e) => onTextCommandChange(e.target.value)}
             placeholder="Click here to send a message (e.g. 'Spent 250 on lunch and 80 on auto')..."
-            className="flex-1 min-w-0 px-4 py-3 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+            className="flex-1 min-w-0 px-4 py-3 text-base sm:text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
           />
           {isVoiceSupported && (
             <div className="relative flex items-center justify-center shrink-0">

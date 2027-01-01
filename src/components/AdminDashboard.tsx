@@ -36,7 +36,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   });
 
   return (
-    <div className="min-h-screen w-full bg-[#f6f5f7] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-dvh w-full bg-[#f6f5f7] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
       <AdminHeader
         adminUser={adminUser}
         theme={theme}

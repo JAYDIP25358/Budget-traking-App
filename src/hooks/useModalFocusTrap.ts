@@ -22,6 +22,9 @@ export function useModalFocusTrap(
   useEffect(() => {
     if (!open) return;
 
+    const prevBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     prevFocusedRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -57,6 +60,7 @@ export function useModalFocusTrap(
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prevBodyOverflow;
       if (prevFocusedRef.current && prevFocusedRef.current.isConnected) {
         prevFocusedRef.current.focus();
       }

@@ -86,7 +86,7 @@ export const CategoryBudgetsModal: React.FC<CategoryBudgetsModalProps> = ({
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4"
+        className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-login p-5 space-y-4"
       >
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -105,7 +105,7 @@ export const CategoryBudgetsModal: React.FC<CategoryBudgetsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close category budgets dialog"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
+            className="p-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -124,6 +124,7 @@ export const CategoryBudgetsModal: React.FC<CategoryBudgetsModalProps> = ({
                 <input
                   id={`cat-budget-${cat}`}
                   type="number"
+                  inputMode="decimal"
                   min="0"
                   step="any"
                   placeholder="No limit"
@@ -131,7 +132,7 @@ export const CategoryBudgetsModal: React.FC<CategoryBudgetsModalProps> = ({
                   onChange={(e) =>
                     setDrafts((prev) => ({ ...prev, [cat]: e.target.value }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+                  className="w-full px-3 py-2 text-base sm:text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
                 />
               </div>
             ))}

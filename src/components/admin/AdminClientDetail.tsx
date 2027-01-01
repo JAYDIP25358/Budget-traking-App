@@ -254,8 +254,8 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
               onClick={() => setPendingResetScope(scope)}
               className={
                 primary
-                  ? "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#ff4b2b] hover:bg-[#ff3b1a] text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  : "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 hover:border-[#ff4b2b] hover:text-[#ff4b2b] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  ? "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#ff4b2b] hover:bg-[#ff3b1a] text-white transition-colors sm:whitespace-nowrap sm:shrink-0 text-left cursor-pointer"
+                  : "inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 hover:border-[#ff4b2b] hover:text-[#ff4b2b] transition-colors sm:whitespace-nowrap sm:shrink-0 text-left cursor-pointer"
               }
             >
               <RotateCcw className="w-3 h-3" />
@@ -287,7 +287,7 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
               required
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+              className="w-full px-3 py-2 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
             />
           </div>
           <div>
@@ -318,7 +318,7 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
                 )
               }
               required
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+              className="w-full px-3 py-2 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
             />
             {emailError && (
               <p
@@ -342,7 +342,7 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
               value={editMobile}
               onChange={(e) => setEditMobile(e.target.value)}
               placeholder="Optional"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+              className="w-full px-3 py-2 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
             />
           </div>
           <div>
@@ -358,7 +358,7 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
               step="any"
               value={editBaseIncome}
               onChange={(e) => setEditBaseIncome(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+              className="w-full px-3 py-2 text-base sm:text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
             />
           </div>
           <div>
@@ -375,7 +375,7 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
               step="any"
               value={editBudgetCap}
               onChange={(e) => setEditBudgetCap(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+              className="w-full px-3 py-2 text-base sm:text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
             />
           </div>
           <div>
@@ -389,7 +389,7 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
               id="admin-client-currency"
               value={editCurrency}
               onChange={(e) => setEditCurrency(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none"
+              className="w-full px-3 py-2 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none"
             >
               <option value="₹">INR (₹)</option>
               <option value="$">USD ($)</option>
@@ -410,7 +410,7 @@ export const AdminClientDetail: React.FC<AdminClientDetailProps> = ({
               value={editNewPassword}
               onChange={(e) => setEditNewPassword(e.target.value)}
               placeholder="Leave blank to keep current password"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
+              className="w-full px-3 py-2 text-base sm:text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
             />
           </div>
         </div>

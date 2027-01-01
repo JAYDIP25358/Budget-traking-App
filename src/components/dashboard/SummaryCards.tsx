@@ -42,7 +42,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
       <div
         role="status"
         aria-live="polite"
-        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 shadow-login text-xs text-amber-900 dark:text-amber-200"
+        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 shadow-card lg:shadow-login text-xs text-amber-900 dark:text-amber-200"
       >
         <div className="flex items-center gap-2">
           <AlertTriangle

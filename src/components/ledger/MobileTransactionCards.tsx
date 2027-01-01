@@ -37,13 +37,29 @@ export const MobileTransactionCards: React.FC<MobileTransactionCardsProps> = ({
       return (
         <div
           key={tx.id}
-          className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40"
+          className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2"
         >
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+          {/* Row 1: Title + Amount */}
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug break-words min-w-0 flex-1">
               {tx.title}
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-1">
+            <span
+              className={`text-sm font-mono tabular-nums font-semibold shrink-0 whitespace-nowrap ${
+                isIncome
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-slate-900 dark:text-slate-100"
+              }`}
+            >
+              {isIncome ? "+" : "-"}
+              {currencySymbol}
+              {formatMoneyNumber(tx.amount, currencySymbol)}
+            </span>
+          </div>
+
+          {/* Row 2: Category + Date + Actions (44x44 tap targets) */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 min-w-0">
               {onQuickRecategorize ? (
                 <select
                   aria-label={`Category for ${tx.title}`}
@@ -54,7 +70,7 @@ export const MobileTransactionCards: React.FC<MobileTransactionCardsProps> = ({
                       e.target.value as TransactionCategory
                     )
                   }
-                  className="px-1.5 py-0.5 text-[11px] rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40 cursor-pointer"
+                  className="px-2 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40 cursor-pointer"
                 >
                   {TRANSACTION_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -65,40 +81,32 @@ export const MobileTransactionCards: React.FC<MobileTransactionCardsProps> = ({
               ) : (
                 <span>{tx.category}</span>
               )}
-              <span>· {formattedDate}</span>
+              <span className="whitespace-nowrap">· {formattedDate}</span>
               {tx.isRecurring && (
-                <span>· Recurring ({tx.recurringFrequency || "monthly"})</span>
+                <span className="whitespace-nowrap">
+                  · Recurring ({tx.recurringFrequency || "monthly"})
+                </span>
               )}
-            </p>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            <span
-              className={`text-sm font-mono tabular-nums font-semibold mr-1 ${
-                isIncome
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-slate-900 dark:text-slate-100"
-              }`}
-            >
-              {isIncome ? "+" : "-"}
-              {currencySymbol}
-              {formatMoneyNumber(tx.amount, currencySymbol)}
-            </span>
-            <button
-              type="button"
-              onClick={() => onEditTransaction(tx)}
-              aria-label={`Edit ${tx.title}`}
-              className="p-2 rounded-md text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] transition-colors cursor-pointer"
-            >
-              <Pencil className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onDeleteTransaction(tx.id)}
-              aria-label={`Delete ${tx.title}`}
-              className="p-2 rounded-md text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+            </div>
+
+            <div className="flex items-center gap-0.5 shrink-0 -mr-1.5">
+              <button
+                type="button"
+                onClick={() => onEditTransaction(tx)}
+                aria-label={`Edit ${tx.title}`}
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] transition-colors cursor-pointer"
+              >
+                <Pencil className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onDeleteTransaction(tx.id)}
+                aria-label={`Delete ${tx.title}`}
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4b2b] transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       );

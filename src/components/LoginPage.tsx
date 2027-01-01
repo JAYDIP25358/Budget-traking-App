@@ -22,7 +22,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const forms = useLoginForms(onAuthenticated);
 
   return (
-    <div className="min-h-screen w-full bg-[#f6f5f7] dark:bg-slate-950 flex flex-col items-center justify-center p-4 sm:p-6 transition-colors">
+    <div className="min-h-dvh w-full bg-[#f6f5f7] dark:bg-slate-950 flex flex-col items-center justify-center p-4 sm:p-6 transition-colors">
       <div className="w-full max-w-[780px] flex items-center justify-between gap-4 mb-5">
         <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
           PulseLedger
@@ -32,7 +32,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           type="button"
           onClick={onToggleTheme}
           aria-label="Toggle color theme"
-          className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="p-2 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
         >
           {theme === "dark" ? (
             <Sun className="w-4 h-4" />
@@ -94,7 +94,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <button
                 type="button"
                 onClick={() => forms.setIsSignUpActive(false)}
-                className={`py-2.5 text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors cursor-pointer ${
+                className={`min-h-[44px] py-2.5 text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors cursor-pointer ${
                   !forms.isSignUpActive
                     ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
                     : "text-slate-600 dark:text-slate-300"
@@ -105,7 +105,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <button
                 type="button"
                 onClick={() => forms.setIsSignUpActive(true)}
-                className={`py-2.5 text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors cursor-pointer ${
+                className={`min-h-[44px] py-2.5 text-xs font-semibold uppercase tracking-wider rounded-lg transition-colors cursor-pointer ${
                   forms.isSignUpActive
                     ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
                     : "text-slate-600 dark:text-slate-300"

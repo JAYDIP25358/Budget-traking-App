@@ -80,7 +80,7 @@ export default function App() {
 
   if (isRestoringSession) {
     return (
-      <div className="min-h-screen w-full bg-[#f6f5f7] dark:bg-slate-950 flex items-center justify-center">
+      <div className="min-h-dvh w-full bg-[#f6f5f7] dark:bg-slate-950 flex items-center justify-center">
         <div className="text-center space-y-2">
           <div className="w-7 h-7 mx-auto rounded-full border-2 border-[#ff4b2b] border-t-transparent animate-spin" />
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -111,7 +111,7 @@ export default function App() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen w-full bg-[#f6f5f7] dark:bg-slate-950 flex items-center justify-center">
+          <div className="min-h-dvh w-full bg-[#f6f5f7] dark:bg-slate-950 flex items-center justify-center">
             <div className="w-7 h-7 rounded-full border-2 border-[#ff4b2b] border-t-transparent animate-spin" />
           </div>
         }

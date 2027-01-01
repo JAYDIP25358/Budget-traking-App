@@ -34,6 +34,13 @@
   body {
     font-family: var(--font-sans);
   }
+  button,
+  a,
+  select,
+  input {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 .shadow-login {

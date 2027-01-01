@@ -88,6 +88,39 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           </button>
         )}
       </div>
+
+      {/* Mobile-only compact row for currency & voice language to prevent 320px top-row overflow */}
+      <div className="flex sm:hidden items-center gap-1.5 w-full pt-1">
+        <select
+          value={currencySymbol}
+          onChange={(e) => onSelectCurrency(e.target.value)}
+          aria-label="Currency symbol"
+          className="px-2 py-1.5 text-base font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+        >
+          <option value="₹">INR (₹)</option>
+          <option value="$">USD ($)</option>
+          <option value="€">EUR (€)</option>
+          <option value="£">GBP (£)</option>
+        </select>
+
+        <select
+          value={voiceLang}
+          onChange={(e) => onChangeVoiceLang(e.target.value as VoiceLanguage)}
+          aria-label="Voice language"
+          title="Voice recognition & readout language"
+          className="px-2 py-1.5 text-base font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+        >
+          {SUPPORTED_VOICE_LANGS.map((lang) => (
+            <option key={lang} value={lang}>
+              {lang === "en-IN"
+                ? "EN-IN"
+                : lang === "en-US"
+                  ? "EN-US"
+                  : "HI-IN"}
+            </option>
+          ))}
+        </select>
+      </div>
     </div>
 
     <div className="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2.5 shrink-0">
@@ -126,7 +159,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         value={currencySymbol}
         onChange={(e) => onSelectCurrency(e.target.value)}
         aria-label="Currency symbol"
-        className="px-2 sm:px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+        className="hidden sm:block px-2 sm:px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
       >
         <option value="₹">INR (₹)</option>
         <option value="$">USD ($)</option>
@@ -139,7 +172,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         onChange={(e) => onChangeVoiceLang(e.target.value as VoiceLanguage)}
         aria-label="Voice language"
         title="Voice recognition & readout language"
-        className="px-2 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
+        className="hidden sm:block px-2 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer"
       >
         {SUPPORTED_VOICE_LANGS.map((lang) => (
           <option key={lang} value={lang}>

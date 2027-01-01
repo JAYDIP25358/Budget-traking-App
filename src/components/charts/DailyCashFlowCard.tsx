@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Table2, TrendingUp } from "lucide-react";
 import {
   Area,
@@ -22,9 +22,29 @@ export const DailyCashFlowCard: React.FC<DailyCashFlowCardProps> = ({
   currencySymbol,
 }) => {
   const [showTrendTable, setShowTrendTable] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const formatYAxis = (v: number) => {
+    if (!isMobile) return formatMoney(v, currencySymbol);
+    const compact = new Intl.NumberFormat(
+      currencySymbol === "₹" ? "en-IN" : "en-US",
+      { notation: "compact", maximumFractionDigits: 1 }
+    ).format(v);
+    return `${currencySymbol}${compact}`;
+  };
 
   return (
-    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-login p-5">
+    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-login p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2 mb-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -125,13 +145,15 @@ export const DailyCashFlowCard: React.FC<DailyCashFlowCardProps> = ({
                 tickLine={false}
               />
               <YAxis
-                width={68}
+                width={isMobile ? 44 : 68}
                 tick={{ fontSize: 11, fill: "#64748b" }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v) => formatMoney(Number(v), currencySymbol)}
+                tickFormatter={(v) => formatYAxis(Number(v))}
               />
               <Tooltip
+                allowEscapeViewBox={{ x: false, y: false }}
+                wrapperStyle={{ zIndex: 20, maxWidth: "200px" }}
                 formatter={(val: unknown, name: unknown) => [
                   formatMoney(Number(val), currencySymbol),
                   name === "expense" ? "Expense" : "Income",

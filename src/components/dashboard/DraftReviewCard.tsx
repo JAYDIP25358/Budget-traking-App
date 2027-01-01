@@ -59,23 +59,24 @@ export const DraftReviewCard: React.FC<DraftReviewCardProps> = ({
       </div>
     </div>
 
-    <div className="space-y-2">
+    <div className="space-y-2 max-h-[55dvh] overflow-y-auto sm:max-h-none sm:overflow-visible pr-0.5 sm:pr-0">
       {pendingDrafts.drafts.map((draft, idx) => {
         const localDate = getLocalDateParts(draft.date, timezone).dateKey;
         return (
           <div
             key={idx}
-            className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70"
+            className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70"
           >
             <input
               type="text"
               aria-label="Draft title"
               value={draft.title}
               onChange={(e) => onUpdateDraft(idx, { title: e.target.value })}
-              className="sm:col-span-3 px-2.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+              className="col-span-2 sm:col-span-3 px-2.5 py-1.5 text-base sm:text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
             />
             <input
               type="number"
+              inputMode="decimal"
               min={0.01}
               step="any"
               aria-label="Draft amount"
@@ -83,7 +84,7 @@ export const DraftReviewCard: React.FC<DraftReviewCardProps> = ({
               onChange={(e) =>
                 onUpdateDraft(idx, { amount: parseFloat(e.target.value) || 0 })
               }
-              className="sm:col-span-2 px-2.5 py-1.5 text-xs font-mono tabular-nums rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+              className="col-span-1 sm:col-span-2 px-2.5 py-1.5 text-base sm:text-xs font-mono tabular-nums rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
             />
             <select
               aria-label="Draft type"
@@ -91,7 +92,7 @@ export const DraftReviewCard: React.FC<DraftReviewCardProps> = ({
               onChange={(e) =>
                 onUpdateDraft(idx, { type: e.target.value as TransactionType })
               }
-              className="sm:col-span-2 px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+              className="col-span-1 sm:col-span-2 px-2 py-1.5 text-base sm:text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
             >
               <option value="EXPENSE">Expense</option>
               <option value="INCOME">Income</option>
@@ -104,7 +105,7 @@ export const DraftReviewCard: React.FC<DraftReviewCardProps> = ({
                   category: e.target.value as TransactionCategory,
                 })
               }
-              className="sm:col-span-2 px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+              className="col-span-1 sm:col-span-2 px-2 py-1.5 text-base sm:text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
             >
               {TRANSACTION_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -123,12 +124,12 @@ export const DraftReviewCard: React.FC<DraftReviewCardProps> = ({
                   date: new Date(`${nextVal}T12:00:00Z`).toISOString(),
                 });
               }}
-              className="sm:col-span-2 px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+              className="col-span-1 sm:col-span-2 px-2 py-1.5 text-base sm:text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
             />
-            <div className="sm:col-span-1 flex items-center justify-end gap-1.5">
+            <div className="col-span-2 sm:col-span-1 flex items-center justify-between sm:justify-end gap-1.5">
               <label
                 title="Recurring entry"
-                className="inline-flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-xs sm:text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer"
               >
                 <input
                   type="checkbox"
@@ -138,13 +139,13 @@ export const DraftReviewCard: React.FC<DraftReviewCardProps> = ({
                     onUpdateDraft(idx, { isRecurring: e.target.checked })
                   }
                 />
-                <span className="sm:hidden">Rec</span>
+                <span className="sm:hidden">Recurring</span>
               </label>
               <button
                 type="button"
                 aria-label="Remove draft"
                 onClick={() => onRemoveDraft(idx)}
-                className="p-1 text-slate-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+                className="p-1 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center text-slate-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

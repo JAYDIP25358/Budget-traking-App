@@ -41,7 +41,7 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
 
   const inputClass = isDesktop
     ? "bg-[#eee] dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 border-none py-2.5 px-4 my-1 w-full text-sm rounded focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40"
-    : "w-full bg-[#eee] dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 px-4 py-2.5 my-1 text-sm rounded focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40";
+    : "w-full bg-[#eee] dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 px-4 py-2.5 my-1 text-base sm:text-sm rounded focus:outline-none focus:ring-2 focus:ring-[#ff4b2b]/40";
 
   return (
     <form
@@ -68,7 +68,7 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
             : "text-xs text-slate-500 dark:text-slate-400 my-2"
         }
       >
-        use your @gmail.com email for registration
+        Register with your @gmail.com account
       </span>
       <input
         type="text"
@@ -83,6 +83,10 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
         type="email"
         aria-label="Email"
         placeholder="name@gmail.com"
+        autoComplete="email"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         pattern={GMAIL_HTML_PATTERN}
         title={GMAIL_INPUT_TITLE}
         value={email}
@@ -106,6 +110,8 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
       />
       <input
         type="tel"
+        inputMode="tel"
+        autoComplete="tel"
         aria-label="Mobile Number"
         placeholder="Mobile Number (optional)"
         value={mobile}

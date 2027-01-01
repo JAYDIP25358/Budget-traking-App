@@ -125,6 +125,8 @@ export const CategoryDonutCard: React.FC<CategoryDonutCardProps> = ({
                   ))}
                 </Pie>
                 <Tooltip
+                  allowEscapeViewBox={{ x: false, y: false }}
+                  wrapperStyle={{ zIndex: 20, maxWidth: "200px" }}
                   formatter={(val: unknown) =>
                     formatMoney(Number(val), currencySymbol)
                   }
