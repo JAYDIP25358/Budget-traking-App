@@ -5,14 +5,8 @@ import { LoginPage } from "./components/LoginPage";
 import {
   AuthenticatedSessionPayload,
   logoutApi,
-  restoreSessionApi,
   setOnUnauthorizedHandler,
 } from "./services/authService";
-import {
-  hasOfflinePendingQueue,
-  setKeepSessionOnReload,
-  shouldKeepSessionOnReload,
-} from "./utils/sessionGuard";
 import { getSavedTheme, saveTheme } from "./utils/storage";
 
 const AdminDashboard = lazy(() =>
@@ -22,11 +16,10 @@ const AdminDashboard = lazy(() =>
 );
 
 export default function App() {
-  // Sessions are maintained via httpOnly cookies on the server and restored via /api/auth/session
+  // Never auto-restore sessions on reload/restart; always require fresh sign-in
   const [session, setSession] = useState<AuthenticatedSessionPayload | null>(
     null
   );
-  const [isRestoringSession, setIsRestoringSession] = useState(true);
   const [theme, setTheme] = useState<"light" | "dark">(() => getSavedTheme());
 
   useEffect(() => {
@@ -40,7 +33,6 @@ export default function App() {
   }, [theme]);
 
   const handleLogout = useCallback(() => {
-    setKeepSessionOnReload(false);
     setSession((prev) => {
       if (prev) {
         void logoutApi(prev.token);
@@ -53,39 +45,14 @@ export default function App() {
 
   useEffect(() => {
     setOnUnauthorizedHandler(() => {
-      setKeepSessionOnReload(false);
       setSession(null);
     });
     return () => setOnUnauthorizedHandler(null);
   }, []);
 
   useEffect(() => {
-    let active = true;
-    const preserveSession =
-      shouldKeepSessionOnReload() || hasOfflinePendingQueue();
-
-    if (!preserveSession) {
-      // No active AI work or unsaved changes: require fresh login on reload/restart
-      void logoutApi();
-      setIsRestoringSession(false);
-      return;
-    }
-
-    restoreSessionApi()
-      .then((restored) => {
-        if (active && restored?.user) {
-          setSession(restored);
-        }
-      })
-      .catch(() => {
-        // No active session
-      })
-      .finally(() => {
-        if (active) setIsRestoringSession(false);
-      });
-    return () => {
-      active = false;
-    };
+    // Clear any stale server session cookies on fresh page load/reload
+    void logoutApi();
   }, []);
 
   const handleToggleTheme = () => {
@@ -94,22 +61,8 @@ export default function App() {
 
   const handleAuthenticated = (authSession: AuthenticatedSessionPayload) => {
     if (!authSession?.user) return;
-    setKeepSessionOnReload(false);
     setSession(authSession);
   };
-
-  if (isRestoringSession) {
-    return (
-      <div className="min-h-dvh w-full bg-[#f6f5f7] dark:bg-slate-950 flex items-center justify-center">
-        <div className="text-center space-y-2">
-          <div className="w-7 h-7 mx-auto rounded-full border-2 border-[#ff4b2b] border-t-transparent animate-spin" />
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Restoring session...
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   if (!session?.user) {
     const loginElement = (

@@ -20,7 +20,6 @@ import { useSettings } from "../hooks/useSettings";
 import { useTransactionSync } from "../hooks/useTransactionSync";
 import { useTransactions } from "../hooks/useTransactions";
 import { getCurrentMonthKey } from "../../shared/summary";
-import { setKeepSessionOnReload } from "../utils/sessionGuard";
 import { BudgetSettings, Transaction, UserProfile } from "../types/budget";
 import { AIAdvisorPanel } from "./AIAdvisorPanel";
 import { OfflineBanner } from "./PWAInstallBanner";
@@ -128,7 +127,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     enqueue,
   });
 
-  // Preserve login session across accidental reload ONLY while AI is active or changes are unsaved
+  // Warn user before accidentally reloading/closing while AI is active or changes are unsaved
   const hasActiveWorkOrUnsaved =
     cmdHook.isProcessingCommand ||
     isLoadingInsights ||
@@ -142,13 +141,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
     isCsvImportOpen;
 
   useEffect(() => {
-    setKeepSessionOnReload(hasActiveWorkOrUnsaved);
-  }, [hasActiveWorkOrUnsaved]);
-
-  useEffect(() => {
     if (!hasActiveWorkOrUnsaved) return;
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      setKeepSessionOnReload(true);
       e.preventDefault();
       e.returnValue = "";
     };
