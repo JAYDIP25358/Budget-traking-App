@@ -8,3 +8,4 @@ playwright-report
 .aistudio
 public/assets/aistudio
 package-lock.json
+api/index.js

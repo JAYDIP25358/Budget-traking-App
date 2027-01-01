@@ -15,6 +15,7 @@ export default tseslint.config(
       "dev-dist/**",
       ".aistudio/**",
       "public/assets/aistudio/**",
+      "api/index.js",
     ],
   },
   js.configs.recommended,
